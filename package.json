@@ -13,7 +13,7 @@
     "react-cookie": "^4.0.3",
     "react-dom": "^16.13.1",
     "react-file-reader": "^1.1.4",
-    "react-native-material-cards": "^1.0.15",
+    "react-player": "^2.16.1",
     "react-router-dom": "^5.2.0",
     "react-scripts": "3.4.1",
     "react-side-nav": "^1.1.1",
@@ -43,5 +43,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0"
   }
 }
