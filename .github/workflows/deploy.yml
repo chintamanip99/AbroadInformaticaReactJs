@@ -30,6 +30,8 @@ jobs:
         env:
           CI: false          # don't fail the build on lint warnings
 
+      - run: cp build/index.html build/404.html
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build
