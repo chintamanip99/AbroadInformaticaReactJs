@@ -252,7 +252,7 @@ is_liked = (id) =>{
           <div className="infinite" onScroll={this.handleScroll} id="infinite">
         
               
-        {this.state.response.results.map(post => {
+        {[...this.state.response.results].sort((a,b)=>b.id-a.id).map(post => {
               return (
             
             <div class="card">
