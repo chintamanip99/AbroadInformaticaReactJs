@@ -90,7 +90,7 @@ trackScrolling = () => {
       .then(res => {
         if(res.empty_fields){
           alert(res.empty_fields);
-          window.location.href="/0/0";
+          window.location.href=process.env.PUBLIC_URL+"/0/0";
         }
         if(res.unverified){
           alert(res.unverified);
@@ -106,7 +106,7 @@ trackScrolling = () => {
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     }else{
       alert('Login Needed!!');
-      window.location.href="/";
+      window.location.href=process.env.PUBLIC_URL+"/";
     }
    
   }
@@ -372,7 +372,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
     })
     .then(resp => resp.json())
     .then(res =>{if(res.otp_expired){alert(res.otp_expired);document.getElementById('otp_ip5').style.display='none';document.getElementById('resend_otp5').style.display='block';document.getElementById('submit_otp345').style.display='none';};
-    if(res.email_verified){alert(res.email_verified);window.location.href="/posts"};
+    if(res.email_verified){alert(res.email_verified);window.location.href=process.env.PUBLIC_URL+"/posts"};
     if(res.worong_otp){alert(res.worong_otp)};
     if(res.email_already_verified){alert(res.email_already_verified)};
     if(res.otp_does_not_exist){alert(res.otp_does_not_exist)};
