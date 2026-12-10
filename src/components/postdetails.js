@@ -104,14 +104,14 @@ document.getElementById('myFormm'+post_id).style.display='block';
       
       if(res.no_comments){
 
-      const element=<div style={{display:'inline-block',backgroundColor:'orange'}} className="card">
+      const element=<div style={{display:'inline-block',backgroundColor:'#4E758D'}} className="card">
         <button onClick={() => document.getElementById('myFormm'+post_id).style['display']='none'}>Close</button>
         <h1>{res.no_comments}</h1></div>;
   ReactDOM.render(element, document.getElementById('myFormm'+post_id));
   document.getElementById('myFormm'+post_id).style.display='block';
       }
       else{
-      const element=<div style={{width:"100%",display:'inline-block',backgroundColor:'orange'}}>
+      const element=<div style={{width:"100%",display:'inline-block',backgroundColor:'#4E758D'}}>
       <button onClick={() => document.getElementById('myFormm'+post_id).style['display']='none'}>Close</button>
       <form action="/action_page.php" class="form-container11">
      <table style={{display:'inline-block',backgroundColor:'#eee'}}>
@@ -151,7 +151,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
         document.getElementById('like_likes_'+id).innerText=res.no_of_likes;
         if(res.post_liked_successfully) {
           document.getElementById('like_'+id).style['color']='red';
-        }else{if(res.post_unliked_successfully){document.getElementById('like_'+id).style['color']='#e7a311';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking,First Confirm Your Email Address')}}})
+        }else{if(res.post_unliked_successfully){document.getElementById('like_'+id).style['color']='#4E758D';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking,First Confirm Your Email Address')}}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     }else{
       alert("Like Failed,User not logged in!");
@@ -171,7 +171,7 @@ is_liked = (id) =>{
     }
   })
   .then(resp => resp.json())
-  .then(res => {if(res.like=='exists'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#e7a311';}})
+  .then(res => {if(res.like=='exists'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#4E758D';}})
   .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
 } 
