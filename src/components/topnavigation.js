@@ -30,7 +30,7 @@ class FetchRecords extends Component{
     return(
       <ul className="dropdown">
         {this.state.response.Records.map(record=>
-          <li classNameName="subs"><a href={"/3/"+record.id}>{record.title}</a></li>
+          <li classNameName="subs"><a href={process.env.PUBLIC_URL+"/3/"+record.id}>{record.title}</a></li>
           )}
       </ul>
     )
@@ -66,7 +66,7 @@ class FetchSubMenu extends Component{
          </li>
           )}
         {this.state.response.Records.map(record=>
-          <li classNameName="subs"><a href={"/3/"+record.id}>{record.title}</a></li>
+          <li classNameName="subs"><a href={process.env.PUBLIC_URL+"/3/"+record.id}>{record.title}</a></li>
           )}
       </ul>
     )
@@ -143,8 +143,8 @@ class TopNavigation extends Component{
     })
     .then(resp => resp.json())
     .then(res => {document.getElementById("loader2").style.display='none';
-    if(res.token){this.props.cookies.set('cred1',res.token);window.location.href="/"};
-    if(res.non_field_errors){alert(res.non_field_errors);window.location.href="/"};})
+    if(res.token){this.props.cookies.set('cred1',res.token);window.location.href=process.env.PUBLIC_URL+"/"};
+    if(res.non_field_errors){alert(res.non_field_errors);window.location.href=process.env.PUBLIC_URL+"/"};})
     .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     }
 
@@ -298,7 +298,7 @@ data.append('last_name', this.state.credentials.last_name);
       .then(res =>{
         document.getElementById('unique_loader1').style.display='none';
         if(res.otp_expired){alert(res.otp_expired);document.getElementById('otp_ip').style.display='none';document.getElementById('resend_otp_button').style.display='block';document.getElementById('submit_otp34').style.display='none';};
-      if(res.email_verified){alert(res.email_verified);window.location.href="/posts"};
+      if(res.email_verified){alert(res.email_verified);window.location.href=process.env.PUBLIC_URL+"/posts"};
       if(res.worong_otp){alert(res.worong_otp)};
       if(res.email_already_verified){alert(res.email_already_verified)};
       if(res.otp_does_not_exist){alert(res.otp_does_not_exist)};
@@ -318,7 +318,7 @@ data.append('last_name', this.state.credentials.last_name);
       }
       
       
-      window.location.href="/";
+      window.location.href=process.env.PUBLIC_URL+"/";
     }
 
     get_cat2=(id)=>{
@@ -658,7 +658,7 @@ data.append('last_name', this.state.credentials.last_name);
 
       closeotp=()=>{
         document.getElementById("myForm1234").style.display = "none";
-        window.location.href="/";
+        window.location.href=process.env.PUBLIC_URL+"/";
       }
 
       onImageChange = (event) => {
@@ -709,7 +709,7 @@ data.append('last_name', this.state.credentials.last_name);
                 <table>
               {res.results.map(result=>
                 
-              <tr><td><a href={"/postdetails/"+result.id}>{result.title}</a></td></tr>
+              <tr><td><a href={process.env.PUBLIC_URL+"/postdetails/"+result.id}>{result.title}</a></td></tr>
                
                 )}
                 </table>
@@ -737,7 +737,7 @@ data.append('last_name', this.state.credentials.last_name);
                 <table>
               {res.results.map(result=>
                 
-              <tr><td><a href={"/3/"+result.id}>{result.title}</a></td></tr>
+              <tr><td><a href={process.env.PUBLIC_URL+"/3/"+result.id}>{result.title}</a></td></tr>
                
                 )}
                 </table>
@@ -779,8 +779,8 @@ data.append('last_name', this.state.credentials.last_name);
 <div className="main">
   <div className="thisclassName123">
             <ul className="mainnav">
-              <li className="hassubs"><a href="/">Abroad-Informatica</a></li>
-              <li className="hassubs"><a href="/">Home</a></li>
+              <li className="hassubs"><a href={process.env.PUBLIC_URL+"/"}>Abroad-Informatica</a></li>
+              <li className="hassubs"><a href={process.env.PUBLIC_URL+"/"}>Home</a></li>
 
               
               <ul className="nav navbar-nav navbar-right">
@@ -826,7 +826,7 @@ data.append('last_name', this.state.credentials.last_name);
   <br/>
   
 
-  <div align="center"><a href="/"><h1 className="glow"><img src={'./informatica.JPG'} height="80" width="80"/>&nbsp;&nbsp;&nbsp;&nbsp;Abroad-Informatica</h1></a></div>
+  <div align="center"><a href={process.env.PUBLIC_URL+"/"}><h1 className="glow"><img src={process.env.PUBLIC_URL+'/informatica.JPG'} height="80" width="80"/>&nbsp;&nbsp;&nbsp;&nbsp;Abroad-Informatica</h1></a></div>
 
   
     
@@ -835,7 +835,7 @@ data.append('last_name', this.state.credentials.last_name);
             <ul className="mainnav" >
                 <li className="hassubs"><a href="#">Content<i className="arrow down"></i></a>
                     <ul className="dropdown" >
-                        <li className="subs"><a href="/">Full Content</a></li>
+                        <li className="subs"><a href={process.env.PUBLIC_URL+"/"}>Full Content</a></li>
                         {this.state.Category1.map(category1 => {
                           
                           return (
@@ -849,7 +849,7 @@ data.append('last_name', this.state.credentials.last_name);
                        })}
                         {this.state.Records.map(record => {
                           return (
-                            <li className="subs"><a href={"/3/"+record.id}>{record.title}</a></li>
+                            <li className="subs"><a href={process.env.PUBLIC_URL+"/3/"+record.id}>{record.title}</a></li>
                           )
                   
                         })}
@@ -869,13 +869,13 @@ data.append('last_name', this.state.credentials.last_name);
               <ul className="dropdown">
               <li className="subs"><a onClick={()=>document.getElementById('myForm99')?document.getElementById('myForm99').style.display='block':console.log('myForm99 not loaded yet')}>Create a Channel</a></li>
               <li className="subs"><a onClick={()=>this.channel('see_my_channel')}>My Channel</a></li>
-              <li className="subs"><a href="/channels">All Channels<i className="arrow right"></i></a></li>
+              <li className="subs"><a href={process.env.PUBLIC_URL+"/channels"}>All Channels<i className="arrow right"></i></a></li>
               <li className="subs"><a href="#">Subscribed Channels<i className="arrow right"></i></a></li>
               </ul>
               </li>
               <li className="hassubs"><a href="#">Posts<i className="arrow down"></i></a>
               <ul className="dropdown">
-              <li className="subs"><a href="/posts">All Posts</a></li>
+              <li className="subs"><a href={process.env.PUBLIC_URL+"/posts"}>All Posts</a></li>
               <li className="subs"><a href="#" onClick={document.getElementById("post_form")?()=>document.getElementById("post_form").style.display='block':console.log('post_form not loaded yet')}>Create a Post</a></li>
               <li className="subs"><a href="#">Liked Posts</a></li>
               <li className="subs"><a href="#">Commented Posts</a></li>
