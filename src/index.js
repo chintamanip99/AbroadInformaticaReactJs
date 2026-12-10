@@ -16,7 +16,7 @@ import {CookiesProvider} from 'react-cookie';
 const routing=(
   <div>
     <TopNavigation/>
-  <BrowserRouter>
+  <BrowserRouter basename={process.env.PUBLIC_URL}>
     <CookiesProvider>
     <Route exact path="/" component={MainContent}></Route>
     <Route  exact path="/posts" component={Posts}></Route>
