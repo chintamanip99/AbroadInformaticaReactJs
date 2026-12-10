@@ -324,13 +324,13 @@ getUnique(arr, index) {
               <table class="table table-bordered" border="10px">
               <tr>
                 {post.category2 ? 
-                <td><h4>Category :<a href={"/1/"+post.category2.category1.id}>{post.category2.category1.image?<img src={post.category2.category1.image+'&Token='+this.state.token} height="80" width="80"/>:''}{post.category2.category1.title} <i class="arrow right"></i></a><a href={"/2/"+post.category2.id}>{post.category2.image?<img src={post.category2.image+'&Token='+this.state.token} height="80" width="80"/>:''} {post.category2.title} <i class="arrow right"></i></a></h4></td>
+                <td><h4>Category :<a href={process.env.PUBLIC_URL+"/1/"+post.category2.category1.id}>{post.category2.category1.image?<img src={post.category2.category1.image+'&Token='+this.state.token} height="80" width="80"/>:''}{post.category2.category1.title} <i class="arrow right"></i></a><a href={process.env.PUBLIC_URL+"/2/"+post.category2.id}>{post.category2.image?<img src={post.category2.image+'&Token='+this.state.token} height="80" width="80"/>:''} {post.category2.title} <i class="arrow right"></i></a></h4></td>
               :<p></p>  
               }
                 </tr>
                 <tr>
                 {post.category1 ? 
-                <td><h4>Category :<a href={"/1/"+post.category1.id}>{post.category1.image?<img src={post.category1.image+'&Token='+this.state.token} height="80" width="80"/>:''}{post.category1.title} <i class="arrow right"></i> </a></h4></td>
+                <td><h4>Category :<a href={process.env.PUBLIC_URL+"/1/"+post.category1.id}>{post.category1.image?<img src={post.category1.image+'&Token='+this.state.token} height="80" width="80"/>:''}{post.category1.title} <i class="arrow right"></i> </a></h4></td>
               :<p></p>  
               }
                 </tr>
