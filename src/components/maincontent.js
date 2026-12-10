@@ -314,7 +314,7 @@ getUnique(arr, index) {
           <h4 align="center">Full Content</h4>
         
               
-        {this.state.response.results.map(post => {
+        {[...this.state.response.results].sort((a,b)=>b.id-a.id).map(post => {
               return (
             
             <div class="card">
