@@ -8,7 +8,7 @@
     align-content: right;
     border: 16px solid #f3f3f3;
     border-radius: 50%;
-    border-top: 16px solid orangered;
+    border-top: 16px solid #4E758D;
     width: 2vw;
     height: 2vw;
     -webkit-animation: spin 1s linear infinite; /* Safari */
@@ -111,13 +111,13 @@ body {
 }
 
 .card {
-    box-shadow: 0 4px 8px 0 #e7a311;
+    box-shadow: 0 4px 8px 0 #4E758D;
     transition: 0.3s;
    
   }
   
   .card:hover {
-    box-shadow: 0 8px 16px 0 #e7a311;
+    box-shadow: 0 8px 16px 0 #4E758D;
   }
   
   .container123 {
@@ -131,7 +131,7 @@ body {
   color:rgb(168, 158, 154);
 }
 .fa fa-thumbs-u{
-  color:orange;
+  color:#4E758D;
 }
 
 .form-popup11 {
@@ -164,7 +164,7 @@ body {
 .container11 {
   border-radius: 5px;
   width:100%;
-  background-color: orange;
+  background-color: #4E758D;
   padding: 20px;
 }
 /**/
@@ -178,7 +178,7 @@ body {
 .tooltip .tooltiptext {
   visibility: hidden;
   width: 120px;
-  background-color: orange;
+  background-color: #4E758D;
   color: #fff;
   text-align: center;
   padding: 5px 0;
