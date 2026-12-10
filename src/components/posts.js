@@ -448,10 +448,10 @@ document.getElementById('myFormm'+post_id).style.display='block';
           <h4 align="center">All Posts</h4>
        
               
-        { this.state.response.results.map(post => {
+        { [...this.state.response.results].sort((a,b)=>b.id-a.id).map(post => {
               return (
             
-            <div className="card">
+            <div key={post.id} className="card">
              
               <div align="center" className="post">
                 <table className="table table-bordered">
