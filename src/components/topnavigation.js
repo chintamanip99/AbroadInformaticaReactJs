@@ -898,7 +898,7 @@ data.append('last_name', this.state.credentials.last_name);
   <div className="container" align="center">
   <img src="https://techblogwriter.co.uk/wp-content/uploads/2016/01/text-video-audio-and-images..png" alt="Avatar" style={{width:"40vw"}}/>
    <br/>
-   <button align="center" onClick={document.getElementById("post_form")?()=>document.getElementById("post_form").style.display='block':console.log('post_form not loaded yet')} className="w3-button w3-xlarge w3-circle w3-orange w3-card-4">+</button> 
+   <button align="center" onClick={document.getElementById("post_form")?()=>document.getElementById("post_form").style.display='block':console.log('post_form not loaded yet')} className="w3-button w3-xlarge w3-circle w3-blue-theme w3-card-4">+</button> 
    <br/>
    <font size="50em"><b>Add Post</b></font>
   </div>
