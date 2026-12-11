@@ -73,7 +73,7 @@ class Detailed extends Component{
     if(what_to_do=='add_a_comment'){
       
       
-      const element=<div class="modal-dialog45" id="myForm" style={{display:'inline-block',backgroundColor:'#eee',width:"100%"}}>
+      const element=<div class="modal-dialog45" id="myForm" style={{display:'inline-block',backgroundColor:'var(--theme-light)',width:"100%"}}>
 <div class="container1">
 <div class="row">
 <button onClick={() => document.getElementById('myFormm'+post_id).style['display']='none'}>Close</button>
@@ -111,17 +111,17 @@ document.getElementById('myFormm'+post_id).style.display='block';
       
       if(res.no_comments){
 
-      const element=<div style={{display:'inline-block',backgroundColor:'orange'}} className="card">
+      const element=<div style={{display:'inline-block',backgroundColor:'var(--theme)'}} className="card">
         <button onClick={() => document.getElementById('myFormm'+post_id).style['display']='none'}>Close</button>
         <h1>{res.no_comments}</h1></div>;
   ReactDOM.render(element, document.getElementById('myFormm'+post_id));
   document.getElementById('myFormm'+post_id).style.display='block';
       }
       else{
-      const element=<div style={{width:"100%",display:'inline-block',backgroundColor:'orange'}}>
+      const element=<div style={{width:"100%",display:'inline-block',backgroundColor:'var(--theme)'}}>
       <button onClick={() => document.getElementById('myFormm'+post_id).style['display']='none'}>Close</button>
       <form action="/action_page.php" class="form-container11">
-     <table style={{display:'inline-block',backgroundColor:'#eee'}}>
+     <table style={{display:'inline-block',backgroundColor:'var(--theme-light)'}}>
      {res.comments.map(comment=>
      <div><tr><td width="60em"><img src={comment.profile.image+'&Token='+this.props.state.token} height="80em" width="100em"/></td><tr><td>Username:&nbsp;{comment.profile.user.username}</td></tr><tr><td>Name:&nbsp;{comment.profile.user.first_name}&nbsp;{comment.profile.user.last_name}</td></tr></tr>
      <tr><td>Comment:&nbsp;{comment.comment}</td></tr><hr></hr></div>
@@ -148,7 +148,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
     
       api.postContentLike(id, this.props.state.token)
       .then(resp => resp.json())
-      .then(res => {console.log(res);document.getElementById('like_likes_'+id).innerText=res.no_of_likes;if(res.record_liked_successfully) {document.getElementById('like_'+id).style['color']='red';}else{if(res.record_unliked_successfully){document.getElementById('like_'+id).style['color']='#e7a311';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking')}}})
+      .then(res => {console.log(res);document.getElementById('like_likes_'+id).innerText=res.no_of_likes;if(res.record_liked_successfully) {document.getElementById('like_'+id).style['color']='red';}else{if(res.record_unliked_successfully){document.getElementById('like_'+id).style['color']='var(--theme)';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking')}}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     
 }
@@ -160,7 +160,7 @@ is_liked = (id) =>{
   const classn='';
   api.getContentLike(id, this.props.state.token)
   .then(resp => resp.json())
-  .then(res => {if(res.like=='exists' && this.props.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#e7a311';}})
+  .then(res => {if(res.like=='exists' && this.props.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='var(--theme)';}})
   .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
 } 
@@ -175,17 +175,17 @@ is_liked = (id) =>{
       
       if(res.no_likes){
 
-      const element=<div style={{display:'inline-block',backgroundColor:'#eee'}}>
+      const element=<div style={{display:'inline-block',backgroundColor:'var(--theme-light)'}}>
         <button onClick={() => document.getElementById('myFormm'+post_id).style['display']='none'}>Close</button>
         <h1>{res.no_likes}</h1></div>;
   ReactDOM.render(element, document.getElementById('myFormm'+post_id));
   document.getElementById('myFormm'+post_id).style.display='block';
       }
       else{
-      const element=<div style={{display:'inline-block',backgroundColor:'#eee'}}>
+      const element=<div style={{display:'inline-block',backgroundColor:'var(--theme-light)'}}>
       <button onClick={() => document.getElementById('myFormm'+post_id).style['display']='none'}>Close</button>
       <form action="/action_page.php" class="form-container11">
-     <table style={{display:'inline-block',backgroundColor:'#eee'}}>
+     <table style={{display:'inline-block',backgroundColor:'var(--theme-light)'}}>
        <tbody>
      {res.map(like=>
      <tr><td><img src={like.profile.image+'&Token='+this.props.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{like.profile.user.username}</td></tr><tr><td>Name:&nbsp;{like.profile.user.first_name}&nbsp;{like.profile.user.last_name}</td></tr></tr>
@@ -340,7 +340,7 @@ is_liked = (id) =>{
                 </table>
               </div>
 
-              <div  className="model-dialog1" id={"myFormm"+post.id} style={{backgroundColor:'#eee'}}>
+              <div  className="model-dialog1" id={"myFormm"+post.id} style={{backgroundColor:'var(--theme-light)'}}>
               
                 </div>
 
