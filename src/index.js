@@ -14,6 +14,7 @@ import {Route,BrowserRouter} from 'react-router-dom';
 import {CookiesProvider} from 'react-cookie';
 import {Provider} from 'react-redux';
 import store from './redux/store';
+import './facebook.css';
 
 const routing=(
   <Provider store={store}>
