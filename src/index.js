@@ -1,4 +1,6 @@
 import React from 'react';
+import { Provider } from 'react-redux';
+import store from './redux/store';
 import 'font-awesome/css/font-awesome.min.css';
 import ReactDOM from 'react-dom';
 import './index.css';
@@ -14,6 +16,7 @@ import {Route,BrowserRouter} from 'react-router-dom';
 import {CookiesProvider} from 'react-cookie';
 
 const routing=(
+  <Provider store={store}>
   <div>
     <TopNavigation/>
   <BrowserRouter basename={process.env.PUBLIC_URL}>
@@ -27,6 +30,7 @@ const routing=(
    
   </BrowserRouter>
   </div>
+  </Provider>
 )
 
 ReactDOM.render(
