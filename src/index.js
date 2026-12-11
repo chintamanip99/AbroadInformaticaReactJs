@@ -12,12 +12,8 @@ import Detailed from './components/detailed.js';
 import * as serviceWorker from './serviceWorker';
 import {Route,BrowserRouter} from 'react-router-dom';
 import {CookiesProvider} from 'react-cookie';
-import {Provider} from 'react-redux';
-import store from './redux/store';
-import './facebook.css';
 
 const routing=(
-  <Provider store={store}>
   <div>
     <TopNavigation/>
   <BrowserRouter basename={process.env.PUBLIC_URL}>
@@ -31,7 +27,6 @@ const routing=(
    
   </BrowserRouter>
   </div>
-  </Provider>
 )
 
 ReactDOM.render(

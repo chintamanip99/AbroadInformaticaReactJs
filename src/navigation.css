@@ -1,7 +1,7 @@
 .loader {
   border: 16px solid #f3f3f3;
   border-radius: 50%;
-  border-top: 16px solid #4E758D;
+  border-top: 16px solid orangered;
   width: 5vw;
   height: 5vw;
   -webkit-animation: spin 2s linear infinite; /* Safari */
@@ -35,7 +35,7 @@
 }
 
 .buttonss{
-  background-color: #4E758D;
+  background-color: orangered;
   color: white;
   padding: 12px 20px;
   border: none;
@@ -45,11 +45,11 @@
 }
 
 .buttonss:hover {
-  background-color: #2F4A5B;
+  background-color: rgb(255, 217, 0);
 }
 
 .button1:hover {
-  background-color: #2F4A5B;
+  background-color: rgb(255, 217, 0);
 }
 
 .mydiv{
@@ -71,12 +71,12 @@
 
 @keyframes glow {
   from {
-    text-shadow: 0 0 10px #a9c3d3, 0 0 20px #8aabc0, 0 0 30px #4E758D, 0 0 40px #4E758D, 0 0 50px #4E758D, 0 0 60px #4E758D, 0 0 70px #4E758D;
+    text-shadow: 0 0 10px #ffd485, 0 0 20px #ffc457, 0 0 30px #ffbb3d, 0 0 40px #ffa805, 0 0 50px #ffa805, 0 0 60px #ffa805, 0 0 70px #ffa805;
   }
   
   to {
-    text-shadow: 0 0 20px #fff, 0 0 30px #8aabc0, 0 0 40px #2F4A5B, 0 0 50px #2F4A5B, 0 0 60px #2F4A5B, 0 0 70px #2F4A5B, 0 0 80px #2F4A5B;
-    /* text-shadow: 0 0 20px #4E758D, 0 0 30px #4E758D, 0 0 40px #4E758D, 0 0 50px #4E758D, 0 0 60px #4E758D, 0 0 70px #8aabc0, 0 0 80px #a9c3d3; */
+    text-shadow: 0 0 20px #fff, 0 0 30px #ff8585 0 0 40px #ff4d4d, 0 0 50px #ff4747, 0 0 60px #ff3333, 0 0 70px #ff0f0f, 0 0 80px #ff0f0f;
+    /* text-shadow: 0 0 20px #ffa805, 0 0 30px #ffa805, 0 0 40px #ffa805, 0 0 50px #ffbb3d, 0 0 60px #ffbb3d, 0 0 70px #ffc457, 0 0 80px #ffd485; */
   }
 }
 
@@ -104,14 +104,14 @@ ul {
   list-style: none;
   padding: 0;
   margin: 0;
-  background: #4E758D;
+  background: #e7a311;
 }
 
 ul li {
   display: block;
   position: relative;
   float: left;
-  background: #4E758D;
+  background: #e7a311;
 }
 
 li ul { display: none; }
@@ -124,7 +124,7 @@ ul li a {
   color: #fff;
 }
 
-ul li a:hover { background: #2F4A5B; }
+ul li a:hover { background: #eb5d0b; }
 
 li:hover > ul {
   display: block;
@@ -133,9 +133,9 @@ li:hover > ul {
 
 li:hover li { float: none; }
 
-li:hover a { background: #4E758D; }
+li:hover a { background: #e7a311; }
 
-li:hover li a:hover { background: #2F4A5B; }
+li:hover li a:hover { background: #eb5d0b; }
 
 .main-navigation li ul li { border-top: 0; position: fixed;}
 
@@ -165,16 +165,16 @@ ul:after { clear: both; }
   font-size: 50px;
   cursor: pointer;
   user-select: none;
-  color: #4E758D;
+  color: #e7a311;
 }
 
 .fa:hover {
-  color: #2F4A5B;
+  color: orangered;
 }
 /**/
 
 .navbar {
-  background-color: #4E758D;
+  background-color: #e7a311;
   position: fixed;
   bottom: 0;
   width: 100%;
@@ -191,8 +191,8 @@ ul:after { clear: both; }
 }
 
 .navbar a:hover {
-  background: #2F4A5B;
-  color: white;
+  background: orangered;
+  color: black;
 }
 
 .fixedbar{
@@ -211,7 +211,7 @@ ul:after { clear: both; }
 }
 
 .nav navbar-nav navbar-right{
-  color: #4E758D;
+  color: orangered;
 }
 /**/
 /* Button used to open the contact form - fixed at the bottom of the page */
@@ -263,7 +263,7 @@ ul:after { clear: both; }
 
 /* Set a style for the submit/login button */
 .form-container .btn {
-  background-color: #4E758D;
+  background-color: orange;
   color: white;
   padding: 16px 20px;
   border: none;
@@ -275,7 +275,7 @@ ul:after { clear: both; }
 
 /* Add a red background color to the cancel button */
 .form-container .cancel {
-  background-color: #2F4A5B;
+  background-color: orangered;
 }
 
 /* Add some hover effects to buttons */
@@ -307,7 +307,7 @@ label {
 
 
 .button1{
-  background-color: #4E758D;
+  background-color: orangered;
   color: white;
   padding: 12px 20px;
   border: none;
@@ -320,7 +320,7 @@ label {
   margin-left: 8vw;
   align-content: center;
   width:80%;
-  background-color: #4E758D;
+  background-color: orangered;
   color: white;
   padding: 12px 20px;
   border: none;
@@ -333,7 +333,7 @@ label {
   margin-left: 8vw;
   align-content: center;
   width:80%;
-  background-color: #4E758D;
+  background-color: orange;
   color: white;
   padding: 12px 20px;
   border: none;
@@ -343,17 +343,17 @@ label {
 }
 
 .update_channel_button:hover{
-  background-color: #2F4A5B;
+  background-color: rgb(255, 238, 0);
 }
 
 .delete_channel_button:hover{
-  background-color: #2F4A5B;
+  background-color: rgb(255, 238, 0);
 }
 
 .container1 {
   border-radius: 5px;
   width:100%;
-  background-color: #4E758D;
+  background-color: orange;
   padding: 20px;
 }
 
@@ -423,6 +423,3 @@ label {
   display: none;
 }
 /**/
-
-.w3-blue-theme { background-color: #4E758D; color: white; }
-.w3-blue-theme:hover { background-color: #2F4A5B !important; color: white !important; }

@@ -774,35 +774,72 @@ data.append('last_name', this.state.credentials.last_name);
         return (
             <React.Fragment>
               <div>
-<header className="fb-top">
-  <div className="fb-brand">
-    <a href={process.env.PUBLIC_URL+"/"}><img src={process.env.PUBLIC_URL+'/informatica.JPG'} alt="Abroad-Informatica home"/></a>
-    <div className="fb-search">
-      <input type="text" id="search_f" placeholder="Search Informatica"
-        onChange={event=>this.search(event.target.value)}
-        onKeyPress={event=>{if(event.key==='Enter')this.search(event.target.value)}}/>
-      <div id="search_results" className="searchd"></div>
-    </div>
-  </div>
-  <div className="fb-actions">
-    {this.state.token ?
-      <button className="fb-btn" onClick={this.logout}>Log out</button>
-    : <React.Fragment>
-        <button className="fb-btn" onClick={this.openSignupForm}>Sign up</button>
-        <button className="fb-btn primary" onClick={this.openLoginForm}>Log in</button>
-      </React.Fragment>}
-  </div>
-</header>
+<div className="fix">
+  <div className="ll">
+<div className="main">
+  <div className="thisclassName123">
+            <ul className="mainnav">
+              <li className="hassubs"><a href={process.env.PUBLIC_URL+"/"}>Abroad-Informatica</a></li>
+              <li className="hassubs"><a href={process.env.PUBLIC_URL+"/"}>Home</a></li>
 
-<nav className="fb-side">
-<a className="fb-link" href={process.env.PUBLIC_URL+"/"}><i className="fa fa-home"></i> Home</a>
-<details><summary><i className="fa fa-book"></i> Content</summary>
-<ul className="dropdown" >
+              
+              <ul className="nav navbar-nav navbar-right">
+      {this.state.token ?  
+      <div>
+        
+      <li className="hassubs"><a  href="#" onClick={this.logout}><span className="glyphicon glyphicon-log-in"></span> LogOut</a></li></div>
+      :
+      <div>
+      <li className="hassubs"><a href="#" onClick={this.openSignupForm}><span className="glyphicon glyphicon-user"></span> Sign Up</a></li>
+      <li className="hassubs"><a  href="#" onClick={this.openLoginForm}><span className="glyphicon glyphicon-log-in"></span> Login</a></li>
+        </div>
+        }
+    
+    </ul>
+<div className="navbar-form navbar-left">
+      <div className="form-group">
+        <input type="text" id="search_f" className="form-control" placeholder="Search Universities,Countries,Courses,Institutes..."
+        onChange={
+         document.getElementById('search_f')? ()=>this.search(document.getElementById('search_f').value):console.log('search form not loaded')
+        }
+         onKeyPress={event => {
+          if (event.key === 'Enter') {
+            this.search(document.getElementById('search_f').value)
+          }
+        }}
+
+        />
+        <div id="search_results" className="searchd">
+          </div>
+        
+       
+      </div>
+</div>
+
+</ul>
+</div>
+  </div>
+  </div>
+  
+ 
+  <br/>
+  <br/>
+  
+
+  <div align="center"><a href={process.env.PUBLIC_URL+"/"}><h1 className="glow"><img src={process.env.PUBLIC_URL+'/informatica.JPG'} height="80" width="80"/>&nbsp;&nbsp;&nbsp;&nbsp;Abroad-Informatica</h1></a></div>
+
+  
+    
+<div className="mydiv">
+<div className="subnav1">
+            <ul className="mainnav" >
+                <li className="hassubs"><a href="#">Content<i className="arrow down"></i></a>
+                    <ul className="dropdown" >
                         <li className="subs"><a href={process.env.PUBLIC_URL+"/"}>Full Content</a></li>
                         {this.state.Category1.map(category1 => {
                           
                           return (
-                            <li className="subs"><a  >{category1.title}</a>
+                            <li className="subs"><a  >{category1.title}<i className="arrow right"></i></a>
                              {<FetchSubMenu type={1} cat_id={category1.id}/>}
                             
                              
@@ -819,40 +856,53 @@ data.append('last_name', this.state.credentials.last_name);
                        
                         
                     </ul>
-</details>
-<details><summary><i className="fa fa-user"></i> Profile</summary>
-<ul className="dropdown">
+                </li>
+                <li className="hassubs"><a href="#">Profile<i className="arrow down"></i></a>
 
-                <li className="subs"><a href="#">Change Profile Pic</a></li>
-                <li className="subs"><a href="#" onClick={()=>this.signup('show_profile')}>My Profile</a></li>
+                <ul className="dropdown">
+
+                <li className="subs"><a href="#">Change Profile Pic<i className="arrow down"></i></a></li>
+                <li className="subs"><a href="#" onClick={()=>this.signup('show_profile')}>My Profile<i className="arrow down"></i></a></li>
                 </ul>
-</details>
-<details><summary><i className="fa fa-tv"></i> Channels</summary>
-<ul className="dropdown">
+                </li>
+              <li className="hassubs"><a href="#">Channel<i className="arrow down"></i></a>
+              <ul className="dropdown">
               <li className="subs"><a onClick={()=>document.getElementById('myForm99')?document.getElementById('myForm99').style.display='block':console.log('myForm99 not loaded yet')}>Create a Channel</a></li>
               <li className="subs"><a onClick={()=>this.channel('see_my_channel')}>My Channel</a></li>
-              <li className="subs"><a href={process.env.PUBLIC_URL+"/channels"}>All Channels</a></li>
-              <li className="subs"><a href="#">Subscribed Channels</a></li>
+              <li className="subs"><a href={process.env.PUBLIC_URL+"/channels"}>All Channels<i className="arrow right"></i></a></li>
+              <li className="subs"><a href="#">Subscribed Channels<i className="arrow right"></i></a></li>
               </ul>
-</details>
-<details><summary><i className="fa fa-file-text"></i> Posts</summary>
-<ul className="dropdown">
+              </li>
+              <li className="hassubs"><a href="#">Posts<i className="arrow down"></i></a>
+              <ul className="dropdown">
               <li className="subs"><a href={process.env.PUBLIC_URL+"/posts"}>All Posts</a></li>
-              <li className="subs"><a href="#" onClick={()=>{const f=document.getElementById('post_form');if(f)f.style.display='block'}}>Create a Post</a></li>
+              <li className="subs"><a href="#" onClick={document.getElementById("post_form")?()=>document.getElementById("post_form").style.display='block':console.log('post_form not loaded yet')}>Create a Post</a></li>
               <li className="subs"><a href="#">Liked Posts</a></li>
               <li className="subs"><a href="#">Commented Posts</a></li>
 
               </ul>
-</details>
-</nav>
+              </li>
+              </ul>
+            
+           
+              
+        </div>
+      </div>
+      </div>
 </div>
 
 <div className="container" align="center">
 {this.state.token?
-  <div className="card fb-composer">
-    <img src={process.env.PUBLIC_URL+'/informatica.JPG'} alt=""/>
-    <button onClick={()=>{const f=document.getElementById('post_form');if(f)f.style.display='block'}}>What's on your mind?</button>
-  </div>:null}
+          <div className="card">
+  
+  <div className="container" align="center">
+  <img src="https://techblogwriter.co.uk/wp-content/uploads/2016/01/text-video-audio-and-images..png" alt="Avatar" style={{width:"40vw"}}/>
+   <br/>
+   <button align="center" onClick={document.getElementById("post_form")?()=>document.getElementById("post_form").style.display='block':console.log('post_form not loaded yet')} className="w3-button w3-xlarge w3-circle w3-orange w3-card-4">+</button> 
+   <br/>
+   <font size="50em"><b>Add Post</b></font>
+  </div>
+</div>:<p></p>}
 
          {/** POST FORM STARTS HERE*/}
          

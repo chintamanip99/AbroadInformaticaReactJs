@@ -141,14 +141,14 @@ document.getElementById('myFormm'+post_id).style.display='block';
       
       if(res.no_comments){
 
-      const element=<div style={{display:'inline-block',backgroundColor:'#4E758D'}} className="card">
+      const element=<div style={{display:'inline-block',backgroundColor:'orange'}} className="card">
         <button onClick={() => document.getElementById('myFormm'+post_id).style['display']='none'}>Close</button>
         <h1>{res.no_comments}</h1></div>;
   ReactDOM.render(element, document.getElementById('myFormm'+post_id));
   document.getElementById('myFormm'+post_id).style.display='block';
       }
       else{
-      const element=<div style={{width:"100%",display:'inline-block',backgroundColor:'#4E758D'}}>
+      const element=<div style={{width:"100%",display:'inline-block',backgroundColor:'orange'}}>
       <button onClick={() => document.getElementById('myFormm'+post_id).style['display']='none'}>Close</button>
       <form action="/action_page.php" class="form-container11">
      <table style={{display:'inline-block',backgroundColor:'#eee'}}>
@@ -184,7 +184,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
         }
       })
       .then(resp => resp.json())
-      .then(res => {console.log(res);document.getElementById('like_likes_'+id).innerText=res.no_of_likes;if(res.record_liked_successfully) {document.getElementById('like_'+id).style['color']='#00008B';}else{if(res.record_unliked_successfully){document.getElementById('like_'+id).style['color']='';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking,First Confirm Your Email Address')}}})
+      .then(res => {console.log(res);document.getElementById('like_likes_'+id).innerText=res.no_of_likes;if(res.record_liked_successfully) {document.getElementById('like_'+id).style['color']='red';}else{if(res.record_unliked_successfully){document.getElementById('like_'+id).style['color']='#e7a311';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking,First Confirm Your Email Address')}}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     
 }
@@ -202,7 +202,7 @@ is_liked = (id) =>{
     }
   })
   .then(resp => resp.json())
-  .then(res => {if(res.like=='exists' && this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'){document.getElementById('like_'+id).style['color']='#00008B'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='';}})
+  .then(res => {if(res.like=='exists' && this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#e7a311';}})
   .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
 } 
@@ -311,50 +311,139 @@ getUnique(arr, index) {
          
             
           <div className="infinite" onScroll={this.handleScroll} id="infinite">
-          
+          <h4 align="center">Full Content</h4>
         
               
-        {[...this.state.response.results].sort((a,b)=>b.id-a.id).map(post => {
+        {this.state.response.results.map(post => {
               return (
             
-            <div className="card" key={post.id}>
-  {(()=>{
-    const t='&Token='+this.state.token, base=process.env.PUBLIC_URL;
-    const sub=post.category2, top=sub?sub.category1:post.category1;
-    return (
-      <div className="fb-head">
-        <img className="fb-avatar" alt="" src={top&&top.image?top.image+t:base+'/informatica.JPG'}/>
-        <div>
-          {top?<a href={base+"/1/"+top.id}>{top.title}</a>:<b>Abroad-Informatica</b>}
-          {sub?<span> › <a href={base+"/2/"+sub.id}>{sub.title}</a></span>:null}
-        </div>
-      </div>
-    );
-  })()}
-  <div className="fb-body"><b>{post.title}</b><br/>{post.description}</div>
-  {post.image?<img className="fb-media" alt="" src={post.image+'&Token='+this.state.token}/>:null}
-  {post.image_link?<img className="fb-media" alt="" src={post.image_link}/>:null}
-  {post.gif_link?<img className="fb-media" alt="" src={post.gif_link}/>:null}
-  {post.video?<ReactPlayer controls muted url={post.video+'&Token='+this.state.token} width="100%"/>:null}
-  {post.video_link?<ReactPlayer controls muted url={post.video_link} width="100%"/>:null}
-  {post.audio?<ReactAudioPlayer controls style={{width:'100%'}} src={post.audio+'&Token='+this.state.token}/>:null}
-  {this.is_liked(post.id)}
-  <div className="fb-counts">
-    <a onClick={()=>this.showLikes(post.id)}><i className="fa fa-thumbs-up"></i> <span id={'like_likes_'+post.id}>{post.no_of_likes}</span></a>
-    <div>
-      <a onClick={()=>this.comment(post.id,'show_comments')}><span id={'comment_comments_'+post.id}>{post.no_of_comments}</span> comments</a>
-      <span>{post.no_of_shares} shares</span>
-    </div>
-  </div>
-  <div className="fb-bar">
-    <button id={'like_'+post.id} onClick={this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'?()=>this.like(post.id,post.no_of_likes):()=>alert('Login Needed')}><i className="fa fa-thumbs-up"></i> Like</button>
-    <button onClick={this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'?()=>this.comment(post.id,'add_a_comment'):()=>alert('Login Needed')}><i className="fa fa-comment"></i> Comment</button>
-    <button><i className="fa fa-share"></i> Share</button>
-  </div>
-  <div id={"myFormm"+post.id}></div>
-</div>
-            )})}
+            <div class="card">
+              <div align="center" class="post">
+                
+              
+              <table class="table table-bordered" border="10px">
+              <tr>
+                {post.category2 ? 
+                <td><h4>Category :<a href={process.env.PUBLIC_URL+"/1/"+post.category2.category1.id}>{post.category2.category1.image?<img src={post.category2.category1.image+'&Token='+this.state.token} height="80" width="80"/>:''}{post.category2.category1.title} <i class="arrow right"></i></a><a href={process.env.PUBLIC_URL+"/2/"+post.category2.id}>{post.category2.image?<img src={post.category2.image+'&Token='+this.state.token} height="80" width="80"/>:''} {post.category2.title} <i class="arrow right"></i></a></h4></td>
+              :<p></p>  
+              }
+                </tr>
+                <tr>
+                {post.category1 ? 
+                <td><h4>Category :<a href={process.env.PUBLIC_URL+"/1/"+post.category1.id}>{post.category1.image?<img src={post.category1.image+'&Token='+this.state.token} height="80" width="80"/>:''}{post.category1.title} <i class="arrow right"></i> </a></h4></td>
+              :<p></p>  
+              }
+                </tr>
+                <tr>
+              <th>{post.title}</th>
+                </tr>
+                <tr>
+              <th>{post.description}</th>
+                </tr>
+                {post.text_content ? 
+                <tr>
+                <th>{'ll'}</th>
+                </tr>
+                :<p></p>
+                }
+               
+                <tr>
+                {post.image ? 
+                <td><img src={post.image+'&Token='+this.state.token} class="responsive"/></td>
+              :<p></p>  
+              }
+                </tr>
+               
+                
+                <tr>
+                {post.video ?
+                <td>
+                <div className='player-wrapper'>
+                <ReactPlayer  className='react-player' controls muted url={post.video+'&Token='+this.state.token} width="100%" height='100%'/>
+               
+               </div>
+                </td>
+                :  <p></p> 
+                }
+                </tr>
+                <tr>
+                {post.audio ?
+                <td>
+                <ReactAudioPlayer
+                  style={{width:'100%'}}
+                  src={post.audio+'&Token='+this.state.token}
+                  controls
+                />
+                </td>
+                :  <p></p> 
+              }
+                </tr>
 
+                {post.text_link ? 
+                <tr>
+                <th>{'ll'}</th>
+                </tr>
+                :<p></p>
+                }
+               
+                <tr>
+                {post.image_link ? 
+                <td><img src={post.image_link} className="responsive"/></td>
+              :<p></p>  
+              }
+                </tr>
+                <tr>
+                {post.gif_link ?
+                <td><img src={post.gif_link} className="responsive"/></td>
+              :  <p></p> 
+              }
+                </tr>
+                
+                <tr>
+                {post.video_link ?
+                <td>
+                <div classNameName='player-wrapper'>
+                <ReactPlayer  classNameName='react-player'  controls muted url={post.video_link} width="100%"/>
+               
+               </div>
+                </td>
+                :  <p></p> 
+                }
+                </tr>
+                
+              </table>
+              {this.is_liked(post.id)}
+              <table class="table table-bordered" border="10px">
+              <tr width="25">
+                <td width="25"><a  href={"#myFormm"+post.id} onClick={() => this.showLikes(post.id)}><span id={'like_likes_'+post.id}>{post.no_of_likes} </span>Likes</a>, <a  href={"#myFormm"+post.id} onClick={() => this.comment(post.id,'show_comments')}><span id={'comment_comments_'+post.id}>{post.no_of_comments} </span> Comments</a>,{post.no_of_shares} Shares</td>
+               </tr>
+               <tr width="25">
+                <td width="25"><a  href={"#myFormm"+post.id} onClick={() => this.showLikes(post.id)}><span id={'like_likes_'+post.id}> </span>Show who Liked</a>,<a  href={"#myFormm"+post.id} onClick={() => this.comment(post.id,'show_comments')}>Show  Comments</a>,Show who Shared</td>
+               </tr>
+                </table>
+                <table class="table table" style={{marginLeft:"8vw"}}>
+              <tr width="25">
+              <td width="33.3%"><i id={'like_'+post.id} className='fa fa-thumbs-up fa-4x'  onClick={this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'?()=>this.like(post.id,post.no_of_likes):()=>alert('Login Needed')}></i><span id={'liketext_'+post.id}></span></td><td width="33.3%"><i  class="fa fa-comment fa-4x" onClick={this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'?() => this.comment(post.id,'add_a_comment'):()=>alert('Login Needed')}></i></td><td width="33.3%"><i class="fa fa-share"></i></td>
+              </tr>
+                </table>
+              </div>
+
+              <div  className="model-dialog1" id={"myFormm"+post.id} style={{backgroundColor:'#eee'}}>
+              
+                </div>
+
+
+                            
+           
+            
+            
+            
+                           
+            </div>
+
+            
+            )})}
+            
             <table>
 
             <tr>{this.state.response.previous ?<td><button onClick={this.previous}>Previous Page</button></td>:<p></p>}{this.state.response.next ?<td><button onClick={this.next}>Next Page</button></td>:<p></p>}</tr>

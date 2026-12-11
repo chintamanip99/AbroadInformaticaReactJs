@@ -43,8 +43,8 @@ class Posts extends Component{
       .then(res => {
         document.getElementById('like_likes_'+id).innerText=res.no_of_likes;
         if(res.post_liked_successfully) {
-          document.getElementById('like_'+id).style['color']='#00008B';
-        }else{if(res.post_unliked_successfully){document.getElementById('like_'+id).style['color']='';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking,First Confirm Your Email Address')}}})
+          document.getElementById('like_'+id).style['color']='red';
+        }else{if(res.post_unliked_successfully){document.getElementById('like_'+id).style['color']='#e7a311';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking,First Confirm Your Email Address')}}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     }else{
       alert("Like Failed,User not logged in!");
@@ -391,7 +391,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
       }
     })
     .then(resp => resp.json())
-    .then(res => {if(res.like=='exists'){document.getElementById('like_'+id).style['color']='#00008B'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='';}})
+    .then(res => {if(res.like=='exists'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#e7a311';}})
     .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }  
  
@@ -448,10 +448,10 @@ document.getElementById('myFormm'+post_id).style.display='block';
           <h4 align="center">All Posts</h4>
        
               
-        { [...this.state.response.results].sort((a,b)=>b.id-a.id).map(post => {
+        { this.state.response.results.map(post => {
               return (
             
-            <div key={post.id} className="card">
+            <div className="card">
              
               <div align="center" className="post">
                 <table className="table table-bordered">
