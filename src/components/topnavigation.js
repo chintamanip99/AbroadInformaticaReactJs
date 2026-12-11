@@ -177,13 +177,13 @@ if(this.props.state.credentials.first_name){
   }
   
 document.getElementById('profile_phone_number').style.pointerEvents= 'none';
-document.getElementById('profile_phone_number').style.backgroundColor= '#eee';
+document.getElementById('profile_phone_number').style.backgroundColor= 'var(--theme-light)';
 document.getElementById('profile_email').style.pointerEvents= 'none';
-document.getElementById('profile_email').style.backgroundColor= '#eee';
+document.getElementById('profile_email').style.backgroundColor= 'var(--theme-light)';
 document.getElementById('profile_first_name').style.pointerEvents= 'none';
-document.getElementById('profile_first_name').style.backgroundColor= '#eee';
+document.getElementById('profile_first_name').style.backgroundColor= 'var(--theme-light)';
 document.getElementById('profile_last_name').style.pointerEvents= 'none';
-document.getElementById('profile_last_name').style.backgroundColor= '#eee';
+document.getElementById('profile_last_name').style.backgroundColor= 'var(--theme-light)';
 api.putProfilesRegisterUser(this.props.state.token, data)
 .then(resp => resp.json())
 .then(res => {if(res.profile_updated){alert(res.profile_updated);
@@ -492,9 +492,9 @@ data.append('last_name', this.props.state.credentials.last_name);
               );
             }
             document.getElementById("channel_title").style.pointerEvents='';
-            document.getElementById("channel_title").style.backgroundColor='#eee';
+            document.getElementById("channel_title").style.backgroundColor='var(--theme-light)';
             document.getElementById("channel_description").style.pointerEvents='';
-            document.getElementById("channel_description").style.backgroundColor='#eee';
+            document.getElementById("channel_description").style.backgroundColor='var(--theme-light)';
             document.getElementById("channel_profile_loader").style.display='none';
           })
           .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
@@ -640,7 +640,7 @@ data.append('last_name', this.props.state.credentials.last_name);
           
           
     
-          const element=<div className="searchd" style={{display:'inline-block',backgroundColor:'#eee'}}>
+          const element=<div className="searchd" style={{display:'inline-block',backgroundColor:'var(--theme-light)'}}>
                 <table>
               {res.results.map(result=>
                 
@@ -664,7 +664,7 @@ data.append('last_name', this.props.state.credentials.last_name);
           
           
     
-          const element=<div className="searchd" style={{display:'inline-block',backgroundColor:'#eee'}}>
+          const element=<div className="searchd" style={{display:'inline-block',backgroundColor:'var(--theme-light)'}}>
                 <table>
               {res.results.map(result=>
                 
@@ -966,7 +966,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>First Name:</th>
                 </tr>
               <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_first_name" name="first_name" placeholder={this.props.state.credentials.first_name} value={this.props.state.credentials.first_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_first_name')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_first_name" name="first_name" placeholder={this.props.state.credentials.first_name} value={this.props.state.credentials.first_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_first_name')}>Edit</span></th>
                
                </tr>
                <br/>
@@ -974,7 +974,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>Last Name:</th>
                 </tr>
               <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_last_name" name="last_name" placeholder={this.props.state.credentials.last_name} value={this.props.state.credentials.last_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_last_name')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_last_name" name="last_name" placeholder={this.props.state.credentials.last_name} value={this.props.state.credentials.last_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_last_name')}>Edit</span></th>
                
                </tr>
                <br/>
@@ -982,7 +982,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>Email:</th>
                 </tr>
                 <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_email" name="email" value={this.props.state.credentials.email}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_email')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_email" name="email" value={this.props.state.credentials.email}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_email')}>Edit</span></th>
                 </tr>
                  <br/>
                  
@@ -991,7 +991,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>Phone Number:</th>
                 </tr>
                 <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_phone_number" name="phone_number" value={this.props.state.credentials.phone_number}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_phone_number')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_phone_number" name="phone_number" value={this.props.state.credentials.phone_number}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_phone_number')}>Edit</span></th>
                 </tr>
                  <br/>
                  {this.props.state.credentials.email?
@@ -1085,7 +1085,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>Title:</th>
                 </tr>
               <tr>
-              <th width="20%"><input style={{backgroundColor:'#eee'}} type="text" onChange={this.channelinputChanged} required rows="1" cols="10" className="pass" type="text" id="channel_title" name="title" placeholder={this.props.state.channel.title} value={this.props.state.channel.title}  style={{pointerEvents: 'none',backgroundColor:'#eee' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_title')}>Edit</span></th>
+              <th width="20%"><input style={{backgroundColor:'var(--theme-light)'}} type="text" onChange={this.channelinputChanged} required rows="1" cols="10" className="pass" type="text" id="channel_title" name="title" placeholder={this.props.state.channel.title} value={this.props.state.channel.title}  style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_title')}>Edit</span></th>
                
                </tr>
                <br/>
@@ -1095,7 +1095,7 @@ data.append('last_name', this.props.state.credentials.last_name);
                
                 <tr>
                   
-              <th width="20%"><textarea style={{backgroundColor:'#eee'}} required onChange={this.channelinputChanged} max-rows="8" cols="30" className="pass" type="text" id="channel_description" name="description" value={this.props.state.channel.description} style={{pointerEvents: 'none',backgroundColor:'#eee' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_description')}>Edit</span></th>
+              <th width="20%"><textarea style={{backgroundColor:'var(--theme-light)'}} required onChange={this.channelinputChanged} max-rows="8" cols="30" className="pass" type="text" id="channel_description" name="description" value={this.props.state.channel.description} style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_description')}>Edit</span></th>
                 </tr>
                
                  <br/>
