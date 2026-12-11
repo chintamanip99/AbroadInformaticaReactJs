@@ -150,8 +150,8 @@ document.getElementById('myFormm'+post_id).style.display='block';
       .then(res => {
         document.getElementById('like_likes_'+id).innerText=res.no_of_likes;
         if(res.post_liked_successfully) {
-          document.getElementById('like_'+id).style['color']='red';
-        }else{if(res.post_unliked_successfully){document.getElementById('like_'+id).style['color']='#4E758D';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking,First Confirm Your Email Address')}}})
+          document.getElementById('like_'+id).style['color']='#00008B';
+        }else{if(res.post_unliked_successfully){document.getElementById('like_'+id).style['color']='';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking,First Confirm Your Email Address')}}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     }else{
       alert("Like Failed,User not logged in!");
@@ -171,7 +171,7 @@ is_liked = (id) =>{
     }
   })
   .then(resp => resp.json())
-  .then(res => {if(res.like=='exists'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#4E758D';}})
+  .then(res => {if(res.like=='exists'){document.getElementById('like_'+id).style['color']='#00008B'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='';}})
   .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
 } 
