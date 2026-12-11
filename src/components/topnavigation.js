@@ -314,6 +314,8 @@ data.append('last_name', this.props.state.credentials.last_name);
 
 
     componentDidMount() {
+    window.addEventListener('scroll', this.stickSubnav, { passive: true });
+    window.addEventListener('resize', this.stickSubnav);
        
        api.getContentFullContent_0_0()
       .then(resp => resp.json())
@@ -700,6 +702,26 @@ data.append('last_name', this.props.state.credentials.last_name);
             if(document.getElementById('update_channel_button')){
             document.getElementById('update_channel_button').style.display='block';}
        }
+
+      // Pin the Content/Profile/Channel/Posts bar just below the top bar on scroll
+  stickSubnav = () => {
+    const holder = document.querySelector('.mydiv');
+    const nav = document.querySelector('.subnav1');
+    const topBar = document.querySelector('.ll');
+    if (!holder || !nav || !topBar) return;
+
+    const offset = topBar.offsetHeight;
+    const stuck = holder.getBoundingClientRect().top <= offset;
+
+    holder.style.height = stuck ? nav.offsetHeight + 'px' : ''; // prevents a jump
+    nav.classList.toggle('stuck', stuck);
+    nav.style.top = stuck ? offset + 'px' : '';
+  };
+
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this.stickSubnav);
+    window.removeEventListener('resize', this.stickSubnav);
+  }
 
     render(){
         return (
