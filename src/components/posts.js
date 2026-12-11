@@ -1,3 +1,5 @@
+import api, { BASE_URL } from '../api/api';
+import connectState from '../redux/connectState';
 import '../posts.css';
 import ReactPlayer from 'react-player';
 import ReactAudioPlayer from 'react-audio-player';
@@ -7,14 +9,16 @@ import ReactDOM from 'react-dom';
 import {withCookies} from 'react-cookie';
 import { Player } from 'video-react';
 
-class Posts extends Component{
-  state={
+const initialPostsState = props => ({
     response:{'results':[]},
-    token:this.props.cookies.get('cred1'),
+    token:props.cookies.get('cred1'),
     credentials:{otp:''},
     
 
-  }
+  });
+
+class Posts extends Component{
+  
 
    getUnique(arr, index) {
 
@@ -31,14 +35,8 @@ class Posts extends Component{
   }
 
   like = (id,no_of_likes)=>{
-    if(this.state.token){
-      fetch('https://patilcm.pythonanywhere.com'+'/posts/like/'+id,{
-        method:'POST',
-        headers:{
-          'Content-Type':'application/json',
-          'Authorization':`Token ${this.state.token}`
-        }
-      })
+    if(this.props.state.token){
+      api.postPostsLike(id, this.props.state.token)
       .then(resp => resp.json())
       .then(res => {
         document.getElementById('like_likes_'+id).innerText=res.no_of_likes;
@@ -64,7 +62,7 @@ trackScrolling = () => {
   const wrappedElement = document.getElementById('infinite');
   if (this.isBottom(wrappedElement)) {
     console.log(this.isBottom(wrappedElement));
-    if(this.state.response.next){
+    if(this.props.state.response.next){
       this.next();
       
     }
@@ -74,18 +72,12 @@ trackScrolling = () => {
   componentDidMount(){
     
     
-    if(this.state.token){
+    if(this.props.state.token){
 
     
     document.addEventListener('scroll', this.trackScrolling);
     
-      fetch('https://patilcm.pythonanywhere.com'+'/posts/post/0',{
-        method:'GET',
-        headers:{
-          'Content-Type':'application/json',
-          'Authorization':'Token '+this.state.token
-        }
-      })
+      api.getPostsPost_0(this.props.state.token)
       .then(resp => resp.json())
       .then(res => {
         if(res.empty_fields){
@@ -100,7 +92,7 @@ trackScrolling = () => {
           document.getElementById('resend_otp_button').style.display='block';
         }
         if(res.count && res.results){
-          this.setState({response:res});
+          this.props.setState({response:res});
         }
       })
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
@@ -117,19 +109,14 @@ trackScrolling = () => {
     if(document.getElementById('endloader')){
       document.getElementById('endloader').style.display='block';
     }
-    fetch(this.state.response.next,{
-			method:'GET',
-			headers:{
-				'Authorization':'Token '+this.state.token
-			}
-    })
+    api.getPage(this.props.state.response.next, this.props.state.token)
     .then(resp => resp.json())
     .then(res => {
       if(document.getElementById('endloader')){
         document.getElementById('endloader').style.display='none';
       };
-      if(res.next!=this.state.response.next){
-      this.setState(
+      if(res.next!=this.props.state.response.next){
+      this.props.setState(
       prevState=>({
       response:{results:this.getUnique([...prevState.response.results,...res.results],'id'),next:res.next}
       })
@@ -148,12 +135,7 @@ trackScrolling = () => {
   }
 
   showLikes=(post_id)=>{
-    fetch('https://patilcm.pythonanywhere.com'+'/posts/like/'+post_id,{
-			method:'PUT',
-			headers:{
-				'Authorization':'Token '+this.state.token
-			}
-    })
+    api.putPostsLike(post_id, this.props.state.token)
     .then(resp => resp.json())
     .then(res => {console.log(res);
       
@@ -172,7 +154,7 @@ trackScrolling = () => {
       <form action="/action_page.php" className="form-container11">
      <table style={{display:'inline-block',backgroundColor:'#eee'}}>
      {res.map(like=>
-     <tr><td><img src={'https://patilcm.pythonanywhere.com'+like.profile.image+'&Token='+this.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{like.profile.user.username}</td></tr><tr><td>Name:&nbsp;{like.profile.user.first_name}&nbsp;{like.profile.user.last_name}</td></tr></tr>
+     <tr><td><img src={BASE_URL+like.profile.image+'&Token='+this.props.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{like.profile.user.username}</td></tr><tr><td>Name:&nbsp;{like.profile.user.first_name}&nbsp;{like.profile.user.last_name}</td></tr></tr>
      )}
      </table>
       </form>
@@ -194,17 +176,9 @@ trackScrolling = () => {
 
     if(what_to_do=='submit_comment'){
       console.log(what_to_do+"  "+document.getElementById("this_comment"+post_id).value);
-      fetch("https://patilcm.pythonanywhere.com"+'/posts/comment/'+post_id,{
-        method:'POST',
-        headers:{
-          'Content-Type':'application/json',
-          'Authorization':'Token '+this.state.token
-        },
-        body:JSON.stringify({
+      api.postPostsComment(post_id, this.props.state.token, JSON.stringify({
           'comment':document.getElementById("this_comment"+post_id).value,
-        })
-
-      })
+        }))
       .then(resp => resp.json())
       .then(res => {if(res.comment){document.getElementById('comment_comments_'+post_id).innerText=res.no_of_comments;alert("Comment : "+res.comment+" is added")};if(res.invalid_input_data){alert('invalid input data');console.log(res.invalid_input_data);}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
@@ -244,12 +218,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
     }
 
     if(what_to_do=='show_comments'){
-    fetch('https://patilcm.pythonanywhere.com'+'/posts/comment/'+post_id,{
-			method:'GET',
-			headers:{
-				'Authorization':'Token '+this.state.token
-			}
-    })
+    api.getPostsComment(post_id, this.props.state.token)
     .then(resp => resp.json())
     .then(res => {console.log(res);
       
@@ -268,7 +237,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
       <form action="/action_page.php" className="form-container11">
      <table style={{display:'inline-block',backgroundColor:'#eee'}}>
      {res.comments.map(comment=>
-     <tr><td><img src={'https://patilcm.pythonanywhere.com'+comment.profile.image+'&Token='+this.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{comment.profile.user.username}</td></tr><tr><td>Name:&nbsp;{comment.profile.user.first_name}&nbsp;{comment.profile.user.last_name}</td></tr><tr><td>Comment:&nbsp;{comment.comment}</td></tr></tr>
+     <tr><td><img src={BASE_URL+comment.profile.image+'&Token='+this.props.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{comment.profile.user.username}</td></tr><tr><td>Name:&nbsp;{comment.profile.user.first_name}&nbsp;{comment.profile.user.last_name}</td></tr><tr><td>Comment:&nbsp;{comment.comment}</td></tr></tr>
      )}
      </table>
       </form>
@@ -288,12 +257,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
   }
 
   showShares=(post_id)=>{
-    fetch('https://patilcm.pythonanywhere.com'+'/posts/comment/'+post_id,{
-			method:'GET',
-			headers:{
-				'Authorization':'Token '+this.state.token
-			}
-    })
+    api.getPostsComment(post_id, this.props.state.token)
     .then(resp => resp.json())
     .then(res => {console.log(res);
       
@@ -312,7 +276,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
       <form action="/action_page.php" className="form-container11">
      <table style={{display:'inline-block',backgroundColor:'#eee'}}>
      {res.comments.map(comment=>
-     <tr><td><img src={'https://patilcm.pythonanywhere.com'+comment.profile.image+'&Token='+this.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{comment.profile.user.username}</td></tr><tr><td>Name:&nbsp;{comment.profile.user.first_name}&nbsp;{comment.profile.user.last_name}</td></tr><tr><td>Comment:&nbsp;{comment.comment}</td></tr></tr>
+     <tr><td><img src={BASE_URL+comment.profile.image+'&Token='+this.props.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{comment.profile.user.username}</td></tr><tr><td>Name:&nbsp;{comment.profile.user.first_name}&nbsp;{comment.profile.user.last_name}</td></tr><tr><td>Comment:&nbsp;{comment.comment}</td></tr></tr>
      )}
      </table>
       </form>
@@ -332,12 +296,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
   }
 
   resend_otp =()=>{
-    fetch('https://patilcm.pythonanywhere.com'+'/profiles/verify_otp/',{
-      method:'GET',
-      headers:{
-        'Authorization':`Token ${this.props.cookies.get('token')}`
-      },
-    })
+    api.getProfilesVerifyOtp(this.props.cookies.get('token'))
     .then(resp => resp.json())
     .then(res =>{
       if(res.otp_failed){alert(res.otp_failed)};
@@ -360,16 +319,9 @@ document.getElementById('myFormm'+post_id).style.display='block';
   }
 
   otp =()=>{
-    fetch('https://patilcm.pythonanywhere.com'+'/profiles/verify_otp/',{
-      method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'Authorization':`Token ${this.props.cookies.get('token')}`
-      },
-      body:JSON.stringify({
-        'otp':this.state.credentials.otp,
-      })
-    })
+    api.postProfilesVerifyOtp(this.props.cookies.get('token'), JSON.stringify({
+        'otp':this.props.state.credentials.otp,
+      }))
     .then(resp => resp.json())
     .then(res =>{if(res.otp_expired){alert(res.otp_expired);document.getElementById('otp_ip5').style.display='none';document.getElementById('resend_otp5').style.display='block';document.getElementById('submit_otp345').style.display='none';};
     if(res.email_verified){alert(res.email_verified);window.location.href=process.env.PUBLIC_URL+"/posts"};
@@ -383,27 +335,16 @@ document.getElementById('myFormm'+post_id).style.display='block';
 
   is_liked = (id) =>{
     const classNamen='';
-    fetch('https://patilcm.pythonanywhere.com'+'/posts/like/'+id,{
-      method:'GET',
-      headers:{
-        'Content-Type':'application/json',
-        'Authorization':`Token ${this.state.token}`
-      }
-    })
+    api.getPostsLike(id, this.props.state.token)
     .then(resp => resp.json())
     .then(res => {if(res.like=='exists'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#e7a311';}})
     .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }  
  
   previous = (event) =>{
-    fetch(this.state.response.previous,{
-			method:'GET',
-			headers:{
-				'Authorization':'Token '+this.state.token
-			}
-    })
+    api.getPage(this.props.state.response.previous, this.props.state.token)
     .then(resp => resp.json())
-    .then(res => this.setState({response:res}))
+    .then(res => this.props.setState({response:res}))
     .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     window.scrollTo(0, 0);
   }
@@ -420,7 +361,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
   
   <div className="row">
       <div className="col-75">
-        <input className="pass" style={{display:'block'}} type="text" id="otp_ip5" name="otp" placeholder="Enter OTP(Sent on Your Email)" value={this.state.credentials.otp} onChange={this.inputChanged}/>
+        <input className="pass" style={{display:'block'}} type="text" id="otp_ip5" name="otp" placeholder="Enter OTP(Sent on Your Email)" value={this.props.state.credentials.otp} onChange={this.inputChanged}/>
       </div>
     </div>
     
@@ -448,7 +389,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
           <h4 align="center">All Posts</h4>
        
               
-        { this.state.response.results.map(post => {
+        { this.props.state.response.results.map(post => {
               return (
             
             <div className="card">
@@ -457,7 +398,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
                 <table className="table table-bordered">
                   {post.channel.title?
                 <tr>
-              <td width="20%">{post.channel.image?<img src={post.channel.image+'&Token='+this.state.token} height="80" width="80"/>:<p>No Channel Image Available</p>}</td><td><font size="3">Channel: {post.channel.title}</font><tr><td>User: {post.channel.user.username}</td></tr><tr><td>Name:&nbsp;{post.channel.user.first_name}&nbsp;{post.channel.user.last_name}</td></tr></td>
+              <td width="20%">{post.channel.image?<img src={post.channel.image+'&Token='+this.props.state.token} height="80" width="80"/>:<p>No Channel Image Available</p>}</td><td><font size="3">Channel: {post.channel.title}</font><tr><td>User: {post.channel.user.username}</td></tr><tr><td>Name:&nbsp;{post.channel.user.first_name}&nbsp;{post.channel.user.last_name}</td></tr></td>
                </tr>:<p></p>
                   }
                 
@@ -482,13 +423,13 @@ document.getElementById('myFormm'+post_id).style.display='block';
                
                 <tr>
                 {post.main_content_image ? 
-                <td><img src={post.main_content_image+'&Token='+this.state.token} className="responsive"/></td>
+                <td><img src={post.main_content_image+'&Token='+this.props.state.token} className="responsive"/></td>
               :<p></p>  
               }
                 </tr>
                 <tr>
                 {post.main_content_gif ?
-                <td><img src={post.main_content_gif+'&Token='+this.state.token} className="responsive"/></td>
+                <td><img src={post.main_content_gif+'&Token='+this.props.state.token} className="responsive"/></td>
               :  <p></p> 
               }
                 </tr>
@@ -497,7 +438,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
                 {post.main_content_video ?
                 <td>
                 <div className='player-wrapper'>
-                <ReactPlayer  className='react-player'  controls muted url={post.main_content_video+'&Token='+this.state.token} width="100%" />
+                <ReactPlayer  className='react-player'  controls muted url={post.main_content_video+'&Token='+this.props.state.token} width="100%" />
                
                </div>
                 </td>
@@ -509,7 +450,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
                 <td>
                 <ReactAudioPlayer
                   style={{width:'100%'}}
-                  src={post.main_content_audio+'&Token='+this.state.token}
+                  src={post.main_content_audio+'&Token='+this.props.state.token}
                   controls
                 />
                 </td>
@@ -616,7 +557,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
             
             <table>
 
-            <tr>{this.state.response.previous ?<td><button onClick={this.previous}>Previous Page</button></td>:<p></p>}{this.state.response.next ?<td><button onClick={this.next}>Next Page</button></td>:<p></p>}</tr>
+            <tr>{this.props.state.response.previous ?<td><button onClick={this.previous}>Previous Page</button></td>:<p></p>}{this.props.state.response.next ?<td><button onClick={this.next}>Next Page</button></td>:<p></p>}</tr>
               </table>
               <div id="endloader" align="center" className="loader" style={{display:'none',height:'10vw',width:'10vw'}}>
                 </div>  
@@ -635,4 +576,4 @@ document.getElementById('myFormm'+post_id).style.display='block';
     }
 }
 
-export default withCookies(Posts);
+export default withCookies(connectState('Posts', initialPostsState)(Posts));
