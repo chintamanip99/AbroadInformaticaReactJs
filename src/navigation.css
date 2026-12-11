@@ -424,3 +424,13 @@ label {
 
 }
 /**/
+
+/* sticky sub navigation */
+.ll { z-index: 3; }
+
+.subnav1.stuck {
+  position: fixed;
+  left: 0;
+  width: 100%;
+  z-index: 2;
+}
