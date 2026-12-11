@@ -21,21 +21,28 @@ class MainContent extends Component{
   
 
   isBottom(el) {
-    return el.getBoundingClientRect().bottom <= window.innerHeight;
+    return el.getBoundingClientRect().bottom <= window.innerHeight + 1200;
   }
   
   trackScrolling = () => {
-    const wrappedElement = document.getElementById('infinite');
-    if (this.isBottom(wrappedElement)) {
-      // console.log('header bottom reached');
-      // document.removeEventListener('scroll', this.trackScrolling);
-      if(this.props.state.response.next){
-      this.next();}
-    }
+    if (this.ticking) return;
+    this.ticking = true;
+    this.frame = window.requestAnimationFrame(() => {
+      this.ticking = false;
+      const el = document.getElementById('infinite');
+      if (el && this.isBottom(el) && this.props.state.response.next) {
+        this.next();
+      }
+    });
   };
 
+  componentWillUnmount() {
+    document.removeEventListener('scroll', this.trackScrolling);
+    window.cancelAnimationFrame(this.frame);
+  }
+
   componentDidMount(){
-    document.addEventListener('scroll', this.trackScrolling);
+    document.addEventListener('scroll', this.trackScrolling, { passive: true });
     if(!this.props.match.params.type){
 
     api.getContentContent()
@@ -238,6 +245,8 @@ getUnique(arr, index) {
   }
 
   next = (event) =>{
+    if (this.loading) return;
+    this.loading = true;
     
     api.getPublicPage(this.props.state.response.next)
     .then(resp => resp.json())
@@ -245,13 +254,18 @@ getUnique(arr, index) {
       if(res.next!=this.props.state.response.next){
       this.props.setState(
         prevState=>({
-          response:{results:[...prevState.response.results,...res.results],next:res.next}
+          response:{results:this.getUnique([...prevState.response.results,...res.results],'id'),next:res.next}
         })
       );}else{
         console.log('Same Next Page');
       }
     })
-    .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
+    .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error))
+    .finally(() => {
+      this.loading = false;
+      const loader = document.getElementById('endloader');
+      if (loader) loader.style.display = 'none';
+    });
   }
  
   previous = (event) =>{
