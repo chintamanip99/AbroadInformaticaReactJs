@@ -167,7 +167,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
         }
       })
       .then(resp => resp.json())
-      .then(res => {console.log(res);document.getElementById('like_likes_'+id).innerText=res.no_of_likes;if(res.record_liked_successfully) {document.getElementById('like_'+id).style['color']='red';}else{if(res.record_unliked_successfully){document.getElementById('like_'+id).style['color']='#4E758D';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking')}}})
+      .then(res => {console.log(res);document.getElementById('like_likes_'+id).innerText=res.no_of_likes;if(res.record_liked_successfully) {document.getElementById('like_'+id).style['color']='#00008B';}else{if(res.record_unliked_successfully){document.getElementById('like_'+id).style['color']='';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking')}}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     
 }
@@ -185,7 +185,7 @@ is_liked = (id) =>{
     }
   })
   .then(resp => resp.json())
-  .then(res => {if(res.like=='exists' && this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#4E758D';}})
+  .then(res => {if(res.like=='exists' && this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'){document.getElementById('like_'+id).style['color']='#00008B'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='';}})
   .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
 } 
