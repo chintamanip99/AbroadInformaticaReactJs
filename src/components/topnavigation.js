@@ -1,3 +1,5 @@
+import api, { BASE_URL } from '../api/api';
+import connectState from '../redux/connectState';
 import  React,{ Component } from 'react';
 import '../navigation.css';
 import './maincontent' ;
@@ -6,21 +8,19 @@ import Posts from './posts';
 import {withCookies} from 'react-cookie';
 import ReactDOM from 'react-dom';
 
-class FetchRecords extends Component{
-  state={
+const initialFetchRecordsState = props => ({
     response:{
   'Records':[]
   }
-  }
+  });
+
+class FetchRecordsView extends Component{
+  
 
   componentDidMount(){
-    fetch('https://patilcm.pythonanywhere.com/content/full_content/'+this.props.type+'/'+this.props.cat_id,{
-			method:'GET',
-			headers:{
-			}
-    })
+    api.getContentFullContent(this.props.type, this.props.cat_id)
     .then(resp => resp.json())
-    .then(res => {this.setState({response:res});})
+    .then(res => {this.props.setState({response:res});})
     // .then(res => this.state.response.results= [...this.state.response.results,...res.results])
     .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
@@ -29,7 +29,7 @@ class FetchRecords extends Component{
   render(){
     return(
       <ul className="dropdown">
-        {this.state.response.Records.map(record=>
+        {this.props.state.response.Records.map(record=>
           <li classNameName="subs"><a href={process.env.PUBLIC_URL+"/3/"+record.id}>{record.title}</a></li>
           )}
       </ul>
@@ -37,21 +37,24 @@ class FetchRecords extends Component{
   }
 }
 
-class FetchSubMenu extends Component{
-  state={
+const FetchRecords = connectState(
+  props => `FetchRecords-${props.type}-${props.cat_id}`,
+  initialFetchRecordsState
+)(FetchRecordsView);
+
+const initialFetchSubMenuState = props => ({
     response:{'Category2':[],
   'Records':[]
   }
-  }
+  });
+
+class FetchSubMenuView extends Component{
+  
 
   componentDidMount(){
-    fetch('https://patilcm.pythonanywhere.com/content/full_content/'+this.props.type+'/'+this.props.cat_id,{
-			method:'GET',
-			headers:{
-			}
-    })
+    api.getContentFullContent(this.props.type, this.props.cat_id)
     .then(resp => resp.json())
-    .then(res => {this.setState({response:res});})
+    .then(res => {this.props.setState({response:res});})
     // .then(res => this.state.response.results= [...this.state.response.results,...res.results])
     .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
@@ -60,25 +63,28 @@ class FetchSubMenu extends Component{
   render(){
     return(
       <ul className="dropdown">
-        {this.state.response.Category2.map(category2=>
+        {this.props.state.response.Category2.map(category2=>
           <li classNameName="subs"><a>{category2.title}<i className="arrow right"></i></a>
             {<FetchRecords type={2} cat_id={category2.id}/>}
          </li>
           )}
-        {this.state.response.Records.map(record=>
+        {this.props.state.response.Records.map(record=>
           <li classNameName="subs"><a href={process.env.PUBLIC_URL+"/3/"+record.id}>{record.title}</a></li>
           )}
       </ul>
     )
   }
 }
+
+const FetchSubMenu = connectState(
+  props => `FetchSubMenu-${props.type}-${props.cat_id}`,
+  initialFetchSubMenuState
+)(FetchSubMenuView);
   
 
-class TopNavigation extends Component{
-
-  state={
+const initialTopNavigationState = props => ({
     q:'',
-    token:this.props.cookies.get('cred1'),
+    token:props.cookies.get('cred1'),
     credentials:{
       username:'',
       password:'',
@@ -113,34 +119,32 @@ class TopNavigation extends Component{
     channels:[],
     Category1:[],
     Records:[]
-  }
+  });
+
+class TopNavigation extends Component{
+
+  
 
 
 
     inputChanged = event =>{
-      let cred=this.state.credentials;
+      let cred={...this.props.state.credentials};
       cred[event.target.name]=event.target.value;
-      this.setState({credentials:cred});
+      this.props.setState({credentials:cred});
     }
 
     channelinputChanged = event =>{
-      let cred=this.state.channel;
+      let cred={...this.props.state.channel};
       cred[event.target.name]=event.target.value;
-      this.setState({channel:cred});
+      this.props.setState({channel:cred});
     }
 
     login = event =>{
       document.getElementById("loader2").style.display='block';
-      fetch('https://patilcm.pythonanywhere.com'+'/profiles/login_user/',{
-			method:'POST',
-			headers:{
-        'Content-Type':'application/json'
-      },
-      body:JSON.stringify({
-        'username':this.state.credentials.username,
-        'password':this.state.credentials.password
-      })
-    })
+      api.postProfilesLoginUser(JSON.stringify({
+        'username':this.props.state.credentials.username,
+        'password':this.props.state.credentials.password
+      }))
     .then(resp => resp.json())
     .then(res => {document.getElementById("loader2").style.display='none';
     if(res.token){this.props.cookies.set('cred1',res.token);window.location.href=process.env.PUBLIC_URL+"/"};
@@ -159,17 +163,17 @@ class TopNavigation extends Component{
       if(input.files[0]){
 data.append('image', input.files[0]);
       }
-      if(this.state.credentials.email){
-        data.append('email', this.state.credentials.email);
+      if(this.props.state.credentials.email){
+        data.append('email', this.props.state.credentials.email);
         }
-if(this.state.credentials.phone_number){
-data.append('phone_number', this.state.credentials.phone_number);
+if(this.props.state.credentials.phone_number){
+data.append('phone_number', this.props.state.credentials.phone_number);
 }
-if(this.state.credentials.last_name){
-data.append('last_name', this.state.credentials.last_name);
+if(this.props.state.credentials.last_name){
+data.append('last_name', this.props.state.credentials.last_name);
 }
-if(this.state.credentials.first_name){
-  data.append('first_name', this.state.credentials.first_name);
+if(this.props.state.credentials.first_name){
+  data.append('first_name', this.props.state.credentials.first_name);
   }
   
 document.getElementById('profile_phone_number').style.pointerEvents= 'none';
@@ -180,13 +184,7 @@ document.getElementById('profile_first_name').style.pointerEvents= 'none';
 document.getElementById('profile_first_name').style.backgroundColor= '#eee';
 document.getElementById('profile_last_name').style.pointerEvents= 'none';
 document.getElementById('profile_last_name').style.backgroundColor= '#eee';
-fetch('https://patilcm.pythonanywhere.com'+'/profiles/register_user/',{
-  method:'PUT',
-  headers:{
-    'Authorization':'Token '+this.state.token
-  },
-  body:data
-})
+api.putProfilesRegisterUser(this.props.state.token, data)
 .then(resp => resp.json())
 .then(res => {if(res.profile_updated){alert(res.profile_updated);
   if(document.getElementById("update_profile_loader")){
@@ -198,15 +196,10 @@ fetch('https://patilcm.pythonanywhere.com'+'/profiles/register_user/',{
       }
       {/** */}
       if(what_to_do=='show_profile' && document.getElementById('profile_image')){
-        fetch('https://patilcm.pythonanywhere.com'+'/profiles/register_user/',{
-        method:'GET',
-        headers:{
-          'Authorization':'Token '+this.state.token 
-        },
-      })
+        api.getProfilesRegisterUser(this.props.state.token)
       .then(resp => resp.json())
       .then(res => {
-       this.setState({credentials:res})
+       this.props.setState({credentials:res})
        document.getElementById('myprofile').style.display='block';
       })
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
@@ -222,25 +215,19 @@ fetch('https://patilcm.pythonanywhere.com'+'/profiles/register_user/',{
       if(input.files[0]){
 data.append('image', input.files[0]);
       }
-data.append('username', this.state.credentials.username);
-data.append('password', this.state.credentials.password);
-data.append('password2', this.state.credentials.password2);
-data.append('email', this.state.credentials.email);
-data.append('age', this.state.credentials.age);
-if(this.state.credentials.first_name){
-data.append('first_name', this.state.credentials.first_name);
+data.append('username', this.props.state.credentials.username);
+data.append('password', this.props.state.credentials.password);
+data.append('password2', this.props.state.credentials.password2);
+data.append('email', this.props.state.credentials.email);
+data.append('age', this.props.state.credentials.age);
+if(this.props.state.credentials.first_name){
+data.append('first_name', this.props.state.credentials.first_name);
 }
-if(this.state.credentials.last_name){
-data.append('last_name', this.state.credentials.last_name);
+if(this.props.state.credentials.last_name){
+data.append('last_name', this.props.state.credentials.last_name);
 }
      
-      fetch('https://patilcm.pythonanywhere.com'+'/profiles/register_user/',{
-			method:'POST',
-			headers:{
-        
-      },
-      body:data,
-    })
+      api.postProfilesRegisterUser(data)
     .then(resp => resp.json())
     .then(res => {
       document.getElementById("loader1").style.display='none';
@@ -284,16 +271,9 @@ data.append('last_name', this.state.credentials.last_name);
 
      otp =()=>{
       document.getElementById('unique_loader1').style.display='block';
-       fetch('https://patilcm.pythonanywhere.com'+'/profiles/verify_otp/',{
-        method:'POST',
-        headers:{
-          'Content-Type':'application/json',
-          'Authorization':'Token '+this.props.cookies.get('cred1')
-        },
-        body:JSON.stringify({
-          'otp':this.state.credentials.otp,
-        })
-      })
+       api.postProfilesVerifyOtp(this.props.cookies.get('cred1'), JSON.stringify({
+          'otp':this.props.state.credentials.otp,
+        }))
       .then(resp => resp.json())
       .then(res =>{
         document.getElementById('unique_loader1').style.display='none';
@@ -324,11 +304,7 @@ data.append('last_name', this.state.credentials.last_name);
     get_cat2=(id)=>{
       let catarr=[];
 
-      fetch('https://patilcm.pythonanywhere.com'+'/content/full_content/1/'+id,{
-        method:'GET',
-        headers:{
-        }
-      })
+      api.getContentFullContent_1(id)
       .then(resp => resp.json())
       .then(res => {res['Category2'].map(c=>catarr.push({'cat_id':c.id,'cat_title':c.title}))})
       // .then(res => {res.Category2.map(category=><li>{category.title}</li>)})
@@ -339,13 +315,9 @@ data.append('last_name', this.state.credentials.last_name);
 
     componentDidMount() {
        
-       fetch('https://patilcm.pythonanywhere.com'+'/content/full_content/0/0',{
-        method:'GET',
-        headers:{
-        }
-      })
+       api.getContentFullContent_0_0()
       .then(resp => resp.json())
-      .then(res => {this.setState({Category1:res.Category1,Records:res.Records});})
+      .then(res => {this.props.setState({Category1:res.Category1,Records:res.Records});})
       // .then(res => this.state.response.results= [...this.state.response.results,...res.results])
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
 
@@ -353,17 +325,17 @@ data.append('last_name', this.state.credentials.last_name);
       }
 
       postinputChanged = event =>{
-        let this_post1=this.state.post;
+        let this_post1={...this.props.state.post};
         this_post1[event.target.name]=event.target.value;
-        this.setState({post:this_post1});
+        this.props.setState({post:this_post1});
       }
     
       post=(what_to_do,post_id)=>{
         if(what_to_do=='create_post'){
         document.getElementById("create_post_loader").style.display='block';
           var data = new FormData()
-          data.append('title', this.state.post.title);
-    data.append('description', this.state.post.description);
+          data.append('title', this.props.state.post.title);
+    data.append('description', this.props.state.post.description);
           if(document.getElementById('main_content_text')){
             if(document.getElementById('main_content_text').files[0]){
     data.append('main_content_text', document.getElementById('main_content_text').files[0]);
@@ -394,29 +366,23 @@ data.append('last_name', this.state.credentials.last_name);
     document.getElementById('main_content_video_loader').style.display='block';
             }
           }
-    if(this.state.post.main_content_text_link){
-    data.append('main_content_text_link', this.state.post.main_content_text_link);
+    if(this.props.state.post.main_content_text_link){
+    data.append('main_content_text_link', this.props.state.post.main_content_text_link);
     }
-    if(this.state.post.main_content_audio_link){
-    data.append('main_content_audio_link', this.state.post.main_content_audio_link);
+    if(this.props.state.post.main_content_audio_link){
+    data.append('main_content_audio_link', this.props.state.post.main_content_audio_link);
     }
-    if(this.state.post.main_content_image_link){
-    data.append('main_content_image_link', this.state.post.main_content_image_link);
+    if(this.props.state.post.main_content_image_link){
+    data.append('main_content_image_link', this.props.state.post.main_content_image_link);
     }
-    if(this.state.post.main_content_gif_link){
-    data.append('main_content_gif_link', this.state.post.main_content_gif_link);
+    if(this.props.state.post.main_content_gif_link){
+    data.append('main_content_gif_link', this.props.state.post.main_content_gif_link);
     }
-    if(this.state.post.main_content_video_link){
-    data.append('main_content_video_link', this.state.post.main_content_video_link);
+    if(this.props.state.post.main_content_video_link){
+    data.append('main_content_video_link', this.props.state.post.main_content_video_link);
     }
     
-    fetch("https://patilcm.pythonanywhere.com"+"/posts/post/0",{
-      method:'POST',
-      headers:{
-        'Authorization':'Token '+this.state.token
-      },
-      body:data,
-    })
+    api.postPostsPost_0(this.props.state.token, data)
     .then(resp => resp.json())
     .then(res => {
       if(res.post_created_success){
@@ -487,7 +453,7 @@ data.append('last_name', this.state.credentials.last_name);
       }
 
       channel=(what_to_do)=>{
-        if(this.state.token){
+        if(this.props.state.token){
 
           if(what_to_do=='delete_channel'){
             alert('Del channel');
@@ -495,14 +461,9 @@ data.append('last_name', this.state.credentials.last_name);
             
           if(what_to_do=='see_my_channel'){
 
-            fetch('https://patilcm.pythonanywhere.com'+'/posts/channel/0',{
-              method:'PUT',
-              headers:{
-                'Authorization':'Token '+this.state.token
-              }
-            })
+            api.putPostsChannel_0(this.props.state.token)
             .then(resp => resp.json())
-            .then(res => {if(res.channel_doesnt_exist){alert(res.channel_doesnt_exist);}; if(!res.channel_doesnt_exist){this.setState({channel:res});console.log(this.state.channel);if(document.getElementById("mychannel")){document.getElementById("mychannel").style.display='block'}}})
+            .then(res => {if(res.channel_doesnt_exist){alert(res.channel_doesnt_exist);}; if(!res.channel_doesnt_exist){this.props.setState({channel:res});console.log(this.props.state.channel);if(document.getElementById("mychannel")){document.getElementById("mychannel").style.display='block'}}})
             .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
           
             
@@ -517,17 +478,11 @@ data.append('last_name', this.state.credentials.last_name);
             if(input.files[0]){
       data.append('image', input.files[0]);
             }
-      data.append('title', this.state.channel.title);
-      data.append('description', this.state.channel.description);
+      data.append('title', this.props.state.channel.title);
+      data.append('description', this.props.state.channel.description);
       
            
-            fetch('https://patilcm.pythonanywhere.com'+'/posts/channel/1',{
-            method:'POST',
-            headers:{
-              'Authorization':`Token ${this.state.token}`
-            },
-            body:data,
-          })
+            api.postPostsChannel_1(this.props.state.token, data)
           .then(resp => resp.json())
           .then(res => {
             if(res.channel_created){
@@ -557,17 +512,11 @@ data.append('last_name', this.state.credentials.last_name);
           if(input.files[0]){
     data.append('image', input.files[0]);
           }
-    data.append('title', this.state.channel.title);
-    data.append('description', this.state.channel.description);
+    data.append('title', this.props.state.channel.title);
+    data.append('description', this.props.state.channel.description);
     
          
-          fetch('https://patilcm.pythonanywhere.com'+'/posts/channel/0',{
-          method:'POST',
-          headers:{
-            'Authorization':`Token ${this.state.token}`
-          },
-          body:data,
-        })
+          api.postPostsChannel_0(this.props.state.token, data)
         .then(resp => resp.json())
         .then(res => {
           if(res.channel_created){
@@ -603,12 +552,7 @@ data.append('last_name', this.state.credentials.last_name);
 
       resend_otp =()=>{
         document.getElementById('unique_loader1').style.display='block';
-        fetch('https://patilcm.pythonanywhere.com'+'/profiles/verify_otp/',{
-          method:'GET',
-          headers:{
-            'Authorization':`Token ${this.props.cookies.get('cred1')}`
-          },
-        })
+        api.getProfilesVerifyOtp(this.props.cookies.get('cred1'))
         .then(resp => resp.json())
         .then(res =>{
           document.getElementById('unique_loader1').style.display='none';
@@ -637,11 +581,7 @@ data.append('last_name', this.state.credentials.last_name);
 
       fetch_menu=(type,cat_id)=>{
         var element=null;
-        fetch("https://patilcm.pythonanywhere.com/content/full_content/1/"+cat_id,{
-          method:'GET',
-          headers:{
-          }
-        })
+        api.getCategoryMenu(cat_id)
         .then(resp => resp.json())
         .then(res => {
          element=<ul className="dropdown">
@@ -694,12 +634,7 @@ data.append('last_name', this.state.credentials.last_name);
         if(q.length>=4){
           
           if(window.location.href=='https://localhost:3000/posts'){
-        fetch('https://patilcm.pythonanywhere.com'+'/posts/search?search='+q,{
-          method:'GET',
-          headers:{
-            'Authorization':'Token '+this.state.token
-          }
-        })
+        api.getPostsSearchQuery(q, this.props.state.token)
         .then(resp => resp.json())
         .then(res => {console.log(res);
           
@@ -723,11 +658,7 @@ data.append('last_name', this.state.credentials.last_name);
         .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
       }
       else{
-        fetch('https://patilcm.pythonanywhere.com'+'/content/search?search='+q,{
-          method:'GET',
-          headers:{
-          }
-        })
+        api.getContentSearchQuery(q)
         .then(resp => resp.json())
         .then(res => {console.log(res);
           
@@ -784,7 +715,7 @@ data.append('last_name', this.state.credentials.last_name);
 
               
               <ul className="nav navbar-nav navbar-right">
-      {this.state.token ?  
+      {this.props.state.token ?  
       <div>
         
       <li className="hassubs"><a  href="#" onClick={this.logout}><span className="glyphicon glyphicon-log-in"></span> LogOut</a></li></div>
@@ -836,7 +767,7 @@ data.append('last_name', this.state.credentials.last_name);
                 <li className="hassubs"><a href="#">Content<i className="arrow down"></i></a>
                     <ul className="dropdown" >
                         <li className="subs"><a href={process.env.PUBLIC_URL+"/"}>Full Content</a></li>
-                        {this.state.Category1.map(category1 => {
+                        {this.props.state.Category1.map(category1 => {
                           
                           return (
                             <li className="subs"><a  >{category1.title}<i className="arrow right"></i></a>
@@ -847,7 +778,7 @@ data.append('last_name', this.state.credentials.last_name);
                            
                           )
                        })}
-                        {this.state.Records.map(record => {
+                        {this.props.state.Records.map(record => {
                           return (
                             <li className="subs"><a href={process.env.PUBLIC_URL+"/3/"+record.id}>{record.title}</a></li>
                           )
@@ -892,7 +823,7 @@ data.append('last_name', this.state.credentials.last_name);
 </div>
 
 <div className="container" align="center">
-{this.state.token?
+{this.props.state.token?
           <div className="card">
   
   <div className="container" align="center">
@@ -916,13 +847,13 @@ data.append('last_name', this.state.credentials.last_name);
     </div>
     <div className="row">
       <div className="col-75">
-        <input  required className="pass" type="text" id="post_title" name="title" placeholder="Title" value={this.state.post.title} onChange={this.postinputChanged}/>
+        <input  required className="pass" type="text" id="post_title" name="title" placeholder="Title" value={this.props.state.post.title} onChange={this.postinputChanged}/>
       </div>
     </div>
     
     <div className="row">
       <div className="col-75">
-        <textarea required rows="10" cols="30" className="pass" type="text" id="post_description" name="description" placeholder="Description" value={this.state.post.description} onChange={this.postinputChanged}/>
+        <textarea required rows="10" cols="30" className="pass" type="text" id="post_description" name="description" placeholder="Description" value={this.props.state.post.description} onChange={this.postinputChanged}/>
       </div>
     </div>
 
@@ -968,27 +899,27 @@ data.append('last_name', this.state.credentials.last_name);
     </div>
     <div className="row">
       <div className="col-75">
-        (optional)<input className="pass" type="text" id="main_content_text_link" name="main_content_text_link" placeholder="Text Link" value={this.state.post.main_content_text_link} onChange={this.postinputChanged}/>
+        (optional)<input className="pass" type="text" id="main_content_text_link" name="main_content_text_link" placeholder="Text Link" value={this.props.state.post.main_content_text_link} onChange={this.postinputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-      (optional)<input className="pass" type="text" id="main_content_audio_link" name="main_content_audio_link" placeholder="Audio Link" value={this.state.post.main_content_audio_link} onChange={this.postinputChanged}/>
+      (optional)<input className="pass" type="text" id="main_content_audio_link" name="main_content_audio_link" placeholder="Audio Link" value={this.props.state.post.main_content_audio_link} onChange={this.postinputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-      (optional)<input className="pass" type="text" id="main_content_image_link" name="main_content_image_link" placeholder="Image Link" value={this.state.post.main_content_image_link} onChange={this.postinputChanged}/>
+      (optional)<input className="pass" type="text" id="main_content_image_link" name="main_content_image_link" placeholder="Image Link" value={this.props.state.post.main_content_image_link} onChange={this.postinputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-      (optional)<input className="pass" type="text" id="main_content_gif_link" name="main_content_gif_link" placeholder="Gif Link" value={this.state.post.main_content_gif_link} onChange={this.postinputChanged}/>
+      (optional)<input className="pass" type="text" id="main_content_gif_link" name="main_content_gif_link" placeholder="Gif Link" value={this.props.state.post.main_content_gif_link} onChange={this.postinputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-      (optional)<input className="pass" type="text" id="main_content_video_link" name="main_content_video_link" placeholder="Video Link" value={this.state.post.main_content_video_link} onChange={this.postinputChanged}/>
+      (optional)<input className="pass" type="text" id="main_content_video_link" name="main_content_video_link" placeholder="Video Link" value={this.props.state.post.main_content_video_link} onChange={this.postinputChanged}/>
       </div>
     </div>
     <div className="row">
@@ -1001,7 +932,7 @@ data.append('last_name', this.state.credentials.last_name);
 </div>
 
 {/** */}
-{this.state.channel?
+{this.props.state.channel?
 <div id="myprofile" style={{display:'none'}}>
 <div className="card">
             <div className="row">
@@ -1014,7 +945,7 @@ data.append('last_name', this.state.credentials.last_name);
                 <div align="center">
                 <table className="table table-bordered" align="center">
                 <tr>
-              <td width="20%">{ this.state.credentials.image?<img id="pr_image" src={'https://patilcm.pythonanywhere.com'+this.state.credentials.image+'&Token='+this.state.token} className="responsive2"/>:'No Profile Image'}</td>
+              <td width="20%">{ this.props.state.credentials.image?<img id="pr_image" src={BASE_URL+this.props.state.credentials.image+'&Token='+this.props.state.token} className="responsive2"/>:'No Profile Image'}</td>
               
                </tr>
                
@@ -1035,7 +966,7 @@ data.append('last_name', this.state.credentials.last_name);
               <th>First Name:</th>
                 </tr>
               <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_first_name" name="first_name" placeholder={this.state.credentials.first_name} value={this.state.credentials.first_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_first_name')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_first_name" name="first_name" placeholder={this.props.state.credentials.first_name} value={this.props.state.credentials.first_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_first_name')}>Edit</span></th>
                
                </tr>
                <br/>
@@ -1043,7 +974,7 @@ data.append('last_name', this.state.credentials.last_name);
               <th>Last Name:</th>
                 </tr>
               <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_last_name" name="last_name" placeholder={this.state.credentials.last_name} value={this.state.credentials.last_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_last_name')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_last_name" name="last_name" placeholder={this.props.state.credentials.last_name} value={this.props.state.credentials.last_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_last_name')}>Edit</span></th>
                
                </tr>
                <br/>
@@ -1051,7 +982,7 @@ data.append('last_name', this.state.credentials.last_name);
               <th>Email:</th>
                 </tr>
                 <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_email" name="email" value={this.state.credentials.email}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_email')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_email" name="email" value={this.props.state.credentials.email}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_email')}>Edit</span></th>
                 </tr>
                  <br/>
                  
@@ -1060,32 +991,32 @@ data.append('last_name', this.state.credentials.last_name);
               <th>Phone Number:</th>
                 </tr>
                 <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_phone_number" name="phone_number" value={this.state.credentials.phone_number}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_phone_number')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'#eee' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_phone_number" name="phone_number" value={this.props.state.credentials.phone_number}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_phone_number')}>Edit</span></th>
                 </tr>
                  <br/>
-                 {this.state.credentials.email?
+                 {this.props.state.credentials.email?
                  <div>
                  <tr>
               <th>Is Email Verified?</th>
                 </tr>
                 <tr>
-              <th width="20%">{this.state.credentials.is_email_verified?'Yes':'No'}</th>
+              <th width="20%">{this.props.state.credentials.is_email_verified?'Yes':'No'}</th>
                 </tr>
                  <br/></div>:''}
-                 {this.state.credentials.phone_number?
+                 {this.props.state.credentials.phone_number?
                  <div>
                  <tr>
               <th>Is Phone Number Verified?</th>
                 </tr>
                 <tr>
-              <th width="20%">{this.state.credentials.is_phone_number_verified?'Yes':'No'}</th>
+              <th width="20%">{this.props.state.credentials.is_phone_number_verified?'Yes':'No'}</th>
                 </tr>
                  <br/></div>:''}
                 <tr>
               <th>Signed Up Date Time:</th>
                 </tr>
                 <tr>
-              <th>{this.state.credentials.date_joined?'Date: '+this.state.credentials.date_joined.split("T")[0]+" Time: "+this.state.credentials.date_joined.split("T")[1].split("Z")[0]:''}</th>
+              <th>{this.props.state.credentials.date_joined?'Date: '+this.props.state.credentials.date_joined.split("T")[0]+" Time: "+this.props.state.credentials.date_joined.split("T")[1].split("Z")[0]:''}</th>
                 </tr>
                 <br/>
               
@@ -1122,7 +1053,7 @@ data.append('last_name', this.state.credentials.last_name);
             :<p></p>} 
         {/** */}
 {/** POST FORM ENDS HERE*/}
-{this.state.channel?
+{this.props.state.channel?
 <div id="mychannel" style={{display:'none'}}>
 <div className="card">
             <div className="row">
@@ -1135,7 +1066,7 @@ data.append('last_name', this.state.credentials.last_name);
                 <div align="center">
                 <table className="table table-bordered" align="center">
                 <tr>
-              <td width="20%">{ this.state.channel.image?<img id="ip_image" src={'https://patilcm.pythonanywhere.com'+this.state.channel.image+'&Token='+this.state.token} className="responsive2"/>:'No Channel Image'}</td>
+              <td width="20%">{ this.props.state.channel.image?<img id="ip_image" src={BASE_URL+this.props.state.channel.image+'&Token='+this.props.state.token} className="responsive2"/>:'No Channel Image'}</td>
               
                </tr>
                
@@ -1154,7 +1085,7 @@ data.append('last_name', this.state.credentials.last_name);
               <th>Title:</th>
                 </tr>
               <tr>
-              <th width="20%"><input style={{backgroundColor:'#eee'}} type="text" onChange={this.channelinputChanged} required rows="1" cols="10" className="pass" type="text" id="channel_title" name="title" placeholder={this.state.channel.title} value={this.state.channel.title}  style={{pointerEvents: 'none',backgroundColor:'#eee' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_title')}>Edit</span></th>
+              <th width="20%"><input style={{backgroundColor:'#eee'}} type="text" onChange={this.channelinputChanged} required rows="1" cols="10" className="pass" type="text" id="channel_title" name="title" placeholder={this.props.state.channel.title} value={this.props.state.channel.title}  style={{pointerEvents: 'none',backgroundColor:'#eee' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_title')}>Edit</span></th>
                
                </tr>
                <br/>
@@ -1164,7 +1095,7 @@ data.append('last_name', this.state.credentials.last_name);
                
                 <tr>
                   
-              <th width="20%"><textarea style={{backgroundColor:'#eee'}} required onChange={this.channelinputChanged} max-rows="8" cols="30" className="pass" type="text" id="channel_description" name="description" value={this.state.channel.description} style={{pointerEvents: 'none',backgroundColor:'#eee' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_description')}>Edit</span></th>
+              <th width="20%"><textarea style={{backgroundColor:'#eee'}} required onChange={this.channelinputChanged} max-rows="8" cols="30" className="pass" type="text" id="channel_description" name="description" value={this.props.state.channel.description} style={{pointerEvents: 'none',backgroundColor:'#eee' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_description')}>Edit</span></th>
                 </tr>
                
                  <br/>
@@ -1172,14 +1103,14 @@ data.append('last_name', this.state.credentials.last_name);
               <th>Channel Created Date And Time:</th>
                 </tr>
                 <tr>
-              <th>{'Date: '+this.state.channel.channel_created_date_time.split("T")[0]+" Time: "+this.state.channel.channel_created_date_time.split("T")[1].split("Z")[0]}</th>
+              <th>{'Date: '+this.props.state.channel.channel_created_date_time.split("T")[0]+" Time: "+this.props.state.channel.channel_created_date_time.split("T")[1].split("Z")[0]}</th>
                 </tr>
                 <br/>
                 <tr>
               <th>Is channel Granted to add posts?:</th>
                 </tr>
                 <tr>
-              <th>{this.state.channel.is_granted?'\n'+'Yes':'\n'+'No'}</th>
+              <th>{this.props.state.channel.is_granted?'\n'+'Yes':'\n'+'No'}</th>
                 </tr>
              
   
@@ -1238,13 +1169,13 @@ data.append('last_name', this.state.credentials.last_name);
   
   <div className="row">
       <div className="col-75">
-        <input  className="pass" type="text" id="fname" name="title" placeholder="Title" value={this.state.channel.title} onChange={this.channelinputChanged}/>
+        <input  className="pass" type="text" id="fname" name="title" placeholder="Title" value={this.props.state.channel.title} onChange={this.channelinputChanged}/>
       </div>
     </div>
     
     <div className="row">
       <div className="col-75">
-        <input className="pass" type="text" id="lname" name="description" placeholder="Description" value={this.state.channel.description} onChange={this.channelinputChanged}/>
+        <input className="pass" type="text" id="lname" name="description" placeholder="Description" value={this.props.state.channel.description} onChange={this.channelinputChanged}/>
       </div>
     </div>
 
@@ -1281,7 +1212,7 @@ data.append('last_name', this.state.credentials.last_name);
   
   <div className="row">
       <div className="col-75">
-        <input className="pass" style={{display:'block'}} type="text" id="otp_ip" name="otp" placeholder="Enter OTP(Sent on Your Email)" value={this.state.credentials.otp} onChange={this.inputChanged}/>
+        <input className="pass" style={{display:'block'}} type="text" id="otp_ip" name="otp" placeholder="Enter OTP(Sent on Your Email)" value={this.props.state.credentials.otp} onChange={this.inputChanged}/>
       </div>
     </div>
     
@@ -1317,13 +1248,13 @@ data.append('last_name', this.state.credentials.last_name);
   
   <div className="row">
       <div className="col-75">
-        <input  className="pass" type="text" id="fname" name="username" placeholder="Username" value={this.state.credentials.username} onChange={this.inputChanged}/>
+        <input  className="pass" type="text" id="fname" name="username" placeholder="Username" value={this.props.state.credentials.username} onChange={this.inputChanged}/>
       </div>
     </div>
     
     <div className="row">
       <div className="col-75">
-        <input className="pass" type="password" id="lname" name="password" placeholder="Password" value={this.state.credentials.password} onChange={this.inputChanged}/>
+        <input className="pass" type="password" id="lname" name="password" placeholder="Password" value={this.props.state.credentials.password} onChange={this.inputChanged}/>
       </div>
     </div>
 
@@ -1352,37 +1283,37 @@ data.append('last_name', this.state.credentials.last_name);
   
   <div className="row">
       <div className="col-75">
-        <input className="pass" type="text" id="fname" name="username" placeholder="Username" value={this.state.credentials.username} onChange={this.inputChanged}/>
+        <input className="pass" type="text" id="fname" name="username" placeholder="Username" value={this.props.state.credentials.username} onChange={this.inputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-        <input className="pass" type="text" id="fname" name="email" placeholder="Email" value={this.state.credentials.email} onChange={this.inputChanged}/>
+        <input className="pass" type="text" id="fname" name="email" placeholder="Email" value={this.props.state.credentials.email} onChange={this.inputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-        <input className="pass" type="password" id="lname" name="password" placeholder="Password" value={this.state.credentials.password} onChange={this.inputChanged}/>
+        <input className="pass" type="password" id="lname" name="password" placeholder="Password" value={this.props.state.credentials.password} onChange={this.inputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-        <input className="pass" type="password" id="lname" name="password2" placeholder="Confirm Password" value={this.state.credentials.password2} onChange={this.inputChanged}/>
+        <input className="pass" type="password" id="lname" name="password2" placeholder="Confirm Password" value={this.props.state.credentials.password2} onChange={this.inputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-        <input className="pass" type="text" id="lname" name="age" placeholder="Age" value={this.state.credentials.age} onChange={this.inputChanged}/>
+        <input className="pass" type="text" id="lname" name="age" placeholder="Age" value={this.props.state.credentials.age} onChange={this.inputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-        (optional)<input className="pass" type="text" id="lname" name="first_name" placeholder="First Name" value={this.state.credentials.first_name} onChange={this.inputChanged}/>
+        (optional)<input className="pass" type="text" id="lname" name="first_name" placeholder="First Name" value={this.props.state.credentials.first_name} onChange={this.inputChanged}/>
       </div>
     </div>
     <div className="row">
       <div className="col-75">
-        (optional)<input className="pass" type="text" id="lname" name="last_name" placeholder="Last Name" value={this.state.credentials.last_name} onChange={this.inputChanged}/>
+        (optional)<input className="pass" type="text" id="lname" name="last_name" placeholder="Last Name" value={this.props.state.credentials.last_name} onChange={this.inputChanged}/>
       </div>
     </div>
     <div className="row">
@@ -1430,4 +1361,4 @@ data.append('last_name', this.state.credentials.last_name);
     }
 }
 
-export default withCookies(TopNavigation);
+export default withCookies(connectState('TopNavigation', initialTopNavigationState)(TopNavigation));
