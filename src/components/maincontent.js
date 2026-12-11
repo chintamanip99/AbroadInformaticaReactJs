@@ -1,3 +1,5 @@
+import api, { BASE_URL } from '../api/api';
+import connectState from '../redux/connectState';
 import '../posts.css';
 import ReactPlayer from 'react-player';
 import ReactAudioPlayer from 'react-audio-player';
@@ -7,14 +9,16 @@ import '../navigation.css';
 import TopNavigation from './topnavigation';
 import ReactDOM from 'react-dom';
 import {withCookies} from 'react-cookie';
-class MainContent extends Component{
-  state={
+const initialMainContentState = props => ({
     response:{'results':[]},
-    token:this.props.cookies.get('cred1')?this.props.cookies.get('cred1'):'d814c5fbcc4ad9441d392088fd81c12e225a82d9',
+    token:props.cookies.get('cred1')?props.cookies.get('cred1'):'d814c5fbcc4ad9441d392088fd81c12e225a82d9',
     credentials:{
       name:'',comment:''
     }
-  }
+  });
+
+class MainContent extends Component{
+  
 
   isBottom(el) {
     return el.getBoundingClientRect().bottom <= window.innerHeight;
@@ -25,7 +29,7 @@ class MainContent extends Component{
     if (this.isBottom(wrappedElement)) {
       // console.log('header bottom reached');
       // document.removeEventListener('scroll', this.trackScrolling);
-      if(this.state.response.next){
+      if(this.props.state.response.next){
       this.next();}
     }
   };
@@ -34,13 +38,9 @@ class MainContent extends Component{
     document.addEventListener('scroll', this.trackScrolling);
     if(!this.props.match.params.type){
 
-    fetch('https://patilcm.pythonanywhere.com'+'/content/content',{
-			method:'GET',
-			headers:{
-			}
-    })
+    api.getContentContent()
     .then(resp => resp.json())
-    .then(res => this.setState({response:res}))
+    .then(res => this.props.setState({response:res}))
     .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
   if(this.props.match.params.type>0){
@@ -56,21 +56,17 @@ class MainContent extends Component{
       id=0;
     }
 
-    fetch('https://patilcm.pythonanywhere.com'+'/content/detailed_content/'+this.props.match.params.type+"/"+this.props.match.params.id,{
-			method:'GET',
-			headers:{
-			}
-    })
+    api.getContentDetailedContent(this.props.match.params.type, this.props.match.params.id)
     .then(resp => resp.json())
-    .then(res => this.setState({response:res}))
+    .then(res => this.props.setState({response:res}))
     .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
   }
 
   inputChanged = event =>{
-    let cred=this.state.credentials;
+    let cred={...this.props.state.credentials};
       cred[event.target.name]=event.target.value;
-      this.setState({credentials:cred});
+      this.props.setState({credentials:cred});
   }
 
   comment=(post_id,what_to_do)=>{
@@ -78,17 +74,9 @@ class MainContent extends Component{
     
 
     if(what_to_do=='submit_comment'){
-      fetch('https://patilcm.pythonanywhere.com'+'/content/comment/'+post_id,{
-        method:'POST',
-        headers:{
-          'Content-Type':'application/json',
-          'Authorization':`Token ${this.state.token}`
-        },
-        body:JSON.stringify({
+      api.postContentComment(post_id, this.props.state.token, JSON.stringify({
           'comment':document.getElementById("lname"+post_id).value,
-        })
-
-      })
+        }))
       .then(resp => resp.json())
       .then(res => {if(res.comment){document.getElementById('comment_comments_'+post_id).innerText=res.no_of_comments;alert("Comment : "+res.comment+" is added")};if(res.invalid_input_data){alert('invalid input data');console.log(res.invalid_input_data);}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
@@ -130,12 +118,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
     }
     if(what_to_do=='show_comments'){
       
-    fetch("https://patilcm.pythonanywhere.com"+'/content/comment/'+post_id,{
-			method:'GET',
-			headers:{
-				'Authorization':'Token '+this.state.token
-			}
-    })
+    api.getContentComment(post_id, this.props.state.token)
     .then(resp => resp.json())
     .then(res => {
       
@@ -153,7 +136,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
       <form action="/action_page.php" class="form-container11">
      <table style={{display:'inline-block',backgroundColor:'#eee'}}>
      {res.comments.map(comment=>
-     <div><tr><td width="60em"><img src={"https://patilcm.pythonanywhere.com"+comment.profile.image+'&Token='+this.state.token} height="80em" width="100em"/><tr><td>Username:&nbsp;{comment.profile.user.username}</td></tr><tr><td>Name:&nbsp;{comment.profile.user.first_name}&nbsp;{comment.profile.user.last_name}</td></tr></td></tr>
+     <div><tr><td width="60em"><img src={BASE_URL+comment.profile.image+'&Token='+this.props.state.token} height="80em" width="100em"/><tr><td>Username:&nbsp;{comment.profile.user.username}</td></tr><tr><td>Name:&nbsp;{comment.profile.user.first_name}&nbsp;{comment.profile.user.last_name}</td></tr></td></tr>
      <tr><td>Comment:&nbsp;{comment.comment}</td></tr><hr></hr></div>
      )}
      </table>
@@ -176,13 +159,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
 
   like = (id,no_of_likes)=>{
     
-      fetch("https://patilcm.pythonanywhere.com"+'/content/like/'+id,{
-        method:'POST',
-        headers:{
-          'Content-Type':'application/json',
-          'Authorization':`Token ${this.state.token}`
-        }
-      })
+      api.postContentLike(id, this.props.state.token)
       .then(resp => resp.json())
       .then(res => {console.log(res);document.getElementById('like_likes_'+id).innerText=res.no_of_likes;if(res.record_liked_successfully) {document.getElementById('like_'+id).style['color']='red';}else{if(res.record_unliked_successfully){document.getElementById('like_'+id).style['color']='#e7a311';document.getElementById('like_likes_'+id).innerText=res.no_of_likes;}else{alert('Problem in liking/unliking,First Confirm Your Email Address')}}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
@@ -192,17 +169,11 @@ document.getElementById('myFormm'+post_id).style.display='block';
 
 
 is_liked = (id) =>{
-  if(this.state.token){
+  if(this.props.state.token){
   const classn='';
-  fetch("https://patilcm.pythonanywhere.com"+'/content/like/'+id,{
-    method:'GET',
-    headers:{
-      'Content-Type':'application/json',
-      'Authorization':'Token '+this.state.token
-    }
-  })
+  api.getContentLike(id, this.props.state.token)
   .then(resp => resp.json())
-  .then(res => {if(res.like=='exists' && this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#e7a311';}})
+  .then(res => {if(res.like=='exists' && this.props.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#e7a311';}})
   .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
   }
 } 
@@ -224,13 +195,8 @@ getUnique(arr, index) {
 
   showLikes=(post_id)=>{
 
-    if(this.state.token){
-    fetch("https://patilcm.pythonanywhere.com"+'/content/like/'+post_id,{
-			method:'PUT',
-			headers:{
-				'Authorization':'Token '+this.state.token
-			}
-    })
+    if(this.props.state.token){
+    api.putContentLike(post_id, this.props.state.token)
     .then(resp => resp.json())
     .then(res => {
       
@@ -249,7 +215,7 @@ getUnique(arr, index) {
      <table style={{display:'inline-block',backgroundColor:'#eee'}}>
        <tbody>
      {res.map(like=>
-     <tr><td><img src={"https://patilcm.pythonanywhere.com"+like.profile.image+'&Token='+this.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{like.profile.user.username}</td></tr><tr><td>Name:&nbsp;{like.profile.user.first_name}&nbsp;{like.profile.user.last_name}</td></tr></tr>
+     <tr><td><img src={BASE_URL+like.profile.image+'&Token='+this.props.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{like.profile.user.username}</td></tr><tr><td>Name:&nbsp;{like.profile.user.first_name}&nbsp;{like.profile.user.last_name}</td></tr></tr>
      )}
      </tbody>
      </table>
@@ -273,15 +239,11 @@ getUnique(arr, index) {
 
   next = (event) =>{
     
-    fetch(this.state.response.next,{
-			method:'GET',
-			headers:{
-			}
-    })
+    api.getPublicPage(this.props.state.response.next)
     .then(resp => resp.json())
     .then(res => {
-      if(res.next!=this.state.response.next){
-      this.setState(
+      if(res.next!=this.props.state.response.next){
+      this.props.setState(
         prevState=>({
           response:{results:[...prevState.response.results,...res.results],next:res.next}
         })
@@ -293,13 +255,9 @@ getUnique(arr, index) {
   }
  
   previous = (event) =>{
-    fetch(this.state.response.previous,{
-			method:'GET',
-			headers:{
-			}
-    })
+    api.getPublicPage(this.props.state.response.previous)
     .then(resp => resp.json())
-    .then(res => this.setState({response:res}))
+    .then(res => this.props.setState({response:res}))
     .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
     window.scrollTo(0, 0);
   }
@@ -314,7 +272,7 @@ getUnique(arr, index) {
           <h4 align="center">Full Content</h4>
         
               
-        {this.state.response.results.map(post => {
+        {this.props.state.response.results.map(post => {
               return (
             
             <div class="card">
@@ -324,13 +282,13 @@ getUnique(arr, index) {
               <table class="table table-bordered" border="10px">
               <tr>
                 {post.category2 ? 
-                <td><h4>Category :<a href={process.env.PUBLIC_URL+"/1/"+post.category2.category1.id}>{post.category2.category1.image?<img src={post.category2.category1.image+'&Token='+this.state.token} height="80" width="80"/>:''}{post.category2.category1.title} <i class="arrow right"></i></a><a href={process.env.PUBLIC_URL+"/2/"+post.category2.id}>{post.category2.image?<img src={post.category2.image+'&Token='+this.state.token} height="80" width="80"/>:''} {post.category2.title} <i class="arrow right"></i></a></h4></td>
+                <td><h4>Category :<a href={process.env.PUBLIC_URL+"/1/"+post.category2.category1.id}>{post.category2.category1.image?<img src={post.category2.category1.image+'&Token='+this.props.state.token} height="80" width="80"/>:''}{post.category2.category1.title} <i class="arrow right"></i></a><a href={process.env.PUBLIC_URL+"/2/"+post.category2.id}>{post.category2.image?<img src={post.category2.image+'&Token='+this.props.state.token} height="80" width="80"/>:''} {post.category2.title} <i class="arrow right"></i></a></h4></td>
               :<p></p>  
               }
                 </tr>
                 <tr>
                 {post.category1 ? 
-                <td><h4>Category :<a href={process.env.PUBLIC_URL+"/1/"+post.category1.id}>{post.category1.image?<img src={post.category1.image+'&Token='+this.state.token} height="80" width="80"/>:''}{post.category1.title} <i class="arrow right"></i> </a></h4></td>
+                <td><h4>Category :<a href={process.env.PUBLIC_URL+"/1/"+post.category1.id}>{post.category1.image?<img src={post.category1.image+'&Token='+this.props.state.token} height="80" width="80"/>:''}{post.category1.title} <i class="arrow right"></i> </a></h4></td>
               :<p></p>  
               }
                 </tr>
@@ -349,7 +307,7 @@ getUnique(arr, index) {
                
                 <tr>
                 {post.image ? 
-                <td><img src={post.image+'&Token='+this.state.token} class="responsive"/></td>
+                <td><img src={post.image+'&Token='+this.props.state.token} class="responsive"/></td>
               :<p></p>  
               }
                 </tr>
@@ -359,7 +317,7 @@ getUnique(arr, index) {
                 {post.video ?
                 <td>
                 <div className='player-wrapper'>
-                <ReactPlayer  className='react-player' controls muted url={post.video+'&Token='+this.state.token} width="100%" height='100%'/>
+                <ReactPlayer  className='react-player' controls muted url={post.video+'&Token='+this.props.state.token} width="100%" height='100%'/>
                
                </div>
                 </td>
@@ -371,7 +329,7 @@ getUnique(arr, index) {
                 <td>
                 <ReactAudioPlayer
                   style={{width:'100%'}}
-                  src={post.audio+'&Token='+this.state.token}
+                  src={post.audio+'&Token='+this.props.state.token}
                   controls
                 />
                 </td>
@@ -423,7 +381,7 @@ getUnique(arr, index) {
                 </table>
                 <table class="table table" style={{marginLeft:"8vw"}}>
               <tr width="25">
-              <td width="33.3%"><i id={'like_'+post.id} className='fa fa-thumbs-up fa-4x'  onClick={this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'?()=>this.like(post.id,post.no_of_likes):()=>alert('Login Needed')}></i><span id={'liketext_'+post.id}></span></td><td width="33.3%"><i  class="fa fa-comment fa-4x" onClick={this.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'?() => this.comment(post.id,'add_a_comment'):()=>alert('Login Needed')}></i></td><td width="33.3%"><i class="fa fa-share"></i></td>
+              <td width="33.3%"><i id={'like_'+post.id} className='fa fa-thumbs-up fa-4x'  onClick={this.props.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'?()=>this.like(post.id,post.no_of_likes):()=>alert('Login Needed')}></i><span id={'liketext_'+post.id}></span></td><td width="33.3%"><i  class="fa fa-comment fa-4x" onClick={this.props.state.token!='d814c5fbcc4ad9441d392088fd81c12e225a82d9'?() => this.comment(post.id,'add_a_comment'):()=>alert('Login Needed')}></i></td><td width="33.3%"><i class="fa fa-share"></i></td>
               </tr>
                 </table>
               </div>
@@ -446,7 +404,7 @@ getUnique(arr, index) {
             
             <table>
 
-            <tr>{this.state.response.previous ?<td><button onClick={this.previous}>Previous Page</button></td>:<p></p>}{this.state.response.next ?<td><button onClick={this.next}>Next Page</button></td>:<p></p>}</tr>
+            <tr>{this.props.state.response.previous ?<td><button onClick={this.previous}>Previous Page</button></td>:<p></p>}{this.props.state.response.next ?<td><button onClick={this.next}>Next Page</button></td>:<p></p>}</tr>
               </table>
               <br/><br/><br/><br/>
               <br/><br/><br/><br/>
@@ -465,4 +423,4 @@ getUnique(arr, index) {
     }
 }
 
-export default withCookies(MainContent);
+export default withCookies(connectState('MainContent', initialMainContentState)(MainContent));
