@@ -1,3 +1,5 @@
+import api, { BASE_URL } from '../api/api';
+import connectState from '../redux/connectState';
 import '../posts.css';
 import ReactPlayer from 'react-player';
 import ReactAudioPlayer from 'react-audio-player';
@@ -7,33 +9,30 @@ import '../navigation.css';
 import TopNavigation from './topnavigation';
 import ReactDOM from 'react-dom';
 import {withCookies} from 'react-cookie';
-class PostDetails extends Component{
-  state={
+const initialPostDetailsState = props => ({
     response:{'results':[]},
-    token:this.props.cookies.get('cred1'),
+    token:props.cookies.get('cred1'),
    credentials:{}
-  }
+  });
+
+class PostDetails extends Component{
+  
 
  
 
   componentDidMount(){
-      fetch('https://patilcm.pythonanywhere.com'+'/posts/post/'+this.props.match.params.id,{
-        method:'PUT',
-        headers:{
-          'Authorization':`Token ${this.state.token}`
-        }
-      })
+      api.putPostsPost(this.props.match.params.id, this.props.state.token)
       .then(resp => resp.json())
-      .then(res => {this.setState({response:res});console.log(res)})
+      .then(res => {this.props.setState({response:res});console.log(res)})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
 
   
   }
 
   inputChanged = event =>{
-    let cred=this.state.credentials;
+    let cred={...this.props.state.credentials};
       cred[event.target.name]=event.target.value;
-      this.setState({credentials:cred});
+      this.props.setState({credentials:cred});
   }
 
   comment=(post_id,what_to_do)=>{
@@ -41,17 +40,9 @@ class PostDetails extends Component{
     
 
     if(what_to_do=='submit_comment'){
-      fetch('https://patilcm.pythonanywhere.com'+'/posts/comment/'+post_id,{
-        method:'POST',
-        headers:{
-          'Content-Type':'application/json',
-          'Authorization':`Token ${this.state.token}`
-        },
-        body:JSON.stringify({
+      api.postPostsComment(post_id, this.props.state.token, JSON.stringify({
           'comment':document.getElementById("lname"+post_id).value,
-        })
-
-      })
+        }))
       .then(resp => resp.json())
       .then(res => {if(res.comment){document.getElementById('comment_comments_'+post_id).innerText=res.no_of_comments;alert("Comment : "+res.comment+" is added")};if(res.invalid_input_data){alert('invalid input data');console.log(res.invalid_input_data);}})
       .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
@@ -93,12 +84,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
     }
     if(what_to_do=='show_comments'){
       
-    fetch("https://patilcm.pythonanywhere.com"+'/posts/comment/'+post_id,{
-			method:'GET',
-			headers:{
-				'Authorization':'Token '+this.state.token
-			}
-    })
+    api.getPostsComment(post_id, this.props.state.token)
     .then(resp => resp.json())
     .then(res => {
       
@@ -117,7 +103,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
      <table style={{display:'inline-block',backgroundColor:'#eee'}}>
      {res.comments.map(comment=>
      
-     <div><tr><td width="60em"><img src={'https://patilcm.pythonanywhere.com'+comment.profile.image+'&Token='+this.state.token} height="80em" width="100em"/><tr><td>Username:&nbsp;{comment.profile.user.username}</td></tr><tr><td>Name:&nbsp;{comment.profile.user.first_name}&nbsp;{comment.profile.user.last_name}</td></tr></td></tr>
+     <div><tr><td width="60em"><img src={BASE_URL+comment.profile.image+'&Token='+this.props.state.token} height="80em" width="100em"/><tr><td>Username:&nbsp;{comment.profile.user.username}</td></tr><tr><td>Name:&nbsp;{comment.profile.user.first_name}&nbsp;{comment.profile.user.last_name}</td></tr></td></tr>
      <tr><td>Comment:&nbsp;{comment.comment}</td></tr><hr></hr></div>
      )}
      </table>
@@ -138,14 +124,8 @@ document.getElementById('myFormm'+post_id).style.display='block';
   }
 
   like = (id,no_of_likes)=>{
-    if(this.state.token){
-      fetch('https://patilcm.pythonanywhere.com'+'/posts/like/'+id,{
-        method:'POST',
-        headers:{
-          'Content-Type':'application/json',
-          'Authorization':`Token ${this.state.token}`
-        }
-      })
+    if(this.props.state.token){
+      api.postPostsLike(id, this.props.state.token)
       .then(resp => resp.json())
       .then(res => {
         document.getElementById('like_likes_'+id).innerText=res.no_of_likes;
@@ -161,15 +141,9 @@ document.getElementById('myFormm'+post_id).style.display='block';
 
 
 is_liked = (id) =>{
-  if(this.state.token){
+  if(this.props.state.token){
   const classn='';
-  fetch("https://patilcm.pythonanywhere.com"+'/posts/like/'+id,{
-    method:'GET',
-    headers:{
-      'Content-Type':'application/json',
-      'Authorization':'Token '+this.state.token
-    }
-  })
+  api.getPostsLike(id, this.props.state.token)
   .then(resp => resp.json())
   .then(res => {if(res.like=='exists'){document.getElementById('like_'+id).style['color']='red'};if(res.like=='doesnt_exist'){document.getElementById('like_'+id).style['color']='#e7a311';}})
   .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
@@ -179,13 +153,8 @@ is_liked = (id) =>{
 
   showLikes=(post_id)=>{
 
-    if(this.state.token){
-    fetch("https://patilcm.pythonanywhere.com"+'/posts/like/'+post_id,{
-			method:'PUT',
-			headers:{
-				'Authorization':'Token '+this.state.token
-			}
-    })
+    if(this.props.state.token){
+    api.putPostsLike(post_id, this.props.state.token)
     .then(resp => resp.json())
     .then(res => {
       
@@ -204,7 +173,7 @@ is_liked = (id) =>{
      <table style={{display:'inline-block',backgroundColor:'#eee'}}>
        <tbody>
      {res.map(like=>
-     <tr><td><img src={"https://patilcm.pythonanywhere.com"+like.profile.image+'&Token='+this.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{like.profile.user.username}</td></tr><tr><td>Name:&nbsp;{like.profile.user.first_name}&nbsp;{like.profile.user.last_name}</td></tr></tr>
+     <tr><td><img src={BASE_URL+like.profile.image+'&Token='+this.props.state.token} height="50em" width="50em"/></td><tr><td>Username:&nbsp;{like.profile.user.username}</td></tr><tr><td>Name:&nbsp;{like.profile.user.first_name}&nbsp;{like.profile.user.last_name}</td></tr></tr>
      )}
      </tbody>
      </table>
@@ -236,7 +205,7 @@ is_liked = (id) =>{
             
           <div className="infinite" onScroll={this.handleScroll} id="infinite">
           
-          { this.state.response.results.map(post => {
+          { this.props.state.response.results.map(post => {
               return (
             
             <div className="card">
@@ -246,7 +215,7 @@ is_liked = (id) =>{
                   {post.channel.title?
                 <tr>
                   
-              <td width="20%">{post.channel.image?<img src={"https://patilcm.pythonanywhere.com"+post.channel.image+'&Token='+this.state.token} height="80" width="80"/>:<p>No Channel Image Available</p>}</td><td><font size="3">Channel: {post.channel.title}</font><tr><td>User: {post.channel.user.username}</td></tr><tr><td>Name:&nbsp;{post.channel.user.first_name}&nbsp;{post.channel.user.last_name}</td></tr></td>
+              <td width="20%">{post.channel.image?<img src={BASE_URL+post.channel.image+'&Token='+this.props.state.token} height="80" width="80"/>:<p>No Channel Image Available</p>}</td><td><font size="3">Channel: {post.channel.title}</font><tr><td>User: {post.channel.user.username}</td></tr><tr><td>Name:&nbsp;{post.channel.user.first_name}&nbsp;{post.channel.user.last_name}</td></tr></td>
                </tr>:<p></p>
                   }
                 
@@ -271,13 +240,13 @@ is_liked = (id) =>{
                
                 <tr>
                 {post.main_content_image ? 
-                <td><img src={'https://patilcm.pythonanywhere.com'+post.main_content_image+'&Token='+this.state.token} className="responsive"/></td>
+                <td><img src={BASE_URL+post.main_content_image+'&Token='+this.props.state.token} className="responsive"/></td>
               :<p></p>  
               }
                 </tr>
                 <tr>
                 {post.main_content_gif ?
-                <td><img src={'https://patilcm.pythonanywhere.com'+post.main_content_gif+'&Token='+this.state.token} className="responsive"/></td>
+                <td><img src={BASE_URL+post.main_content_gif+'&Token='+this.props.state.token} className="responsive"/></td>
               :  <p></p> 
               }
                 </tr>
@@ -286,7 +255,7 @@ is_liked = (id) =>{
                 {post.main_content_video ?
                 <td>
                 <div className='player-wrapper'>
-                <ReactPlayer  className='react-player'  controls muted url={'https://patilcm.pythonanywhere.com'+post.main_content_video+'&Token='+this.state.token} width="100%" />
+                <ReactPlayer  className='react-player'  controls muted url={BASE_URL+post.main_content_video+'&Token='+this.props.state.token} width="100%" />
                
                </div>
                 </td>
@@ -298,7 +267,7 @@ is_liked = (id) =>{
                 <td>
                 <ReactAudioPlayer
                   style={{width:'100%'}}
-                  src={'https://patilcm.pythonanywhere.com'+post.main_content_audio+'&Token='+this.state.token}
+                  src={BASE_URL+post.main_content_audio+'&Token='+this.props.state.token}
                   controls
                 />
                 </td>
@@ -419,4 +388,4 @@ is_liked = (id) =>{
     }
 }
 
-export default withCookies(PostDetails);
+export default withCookies(connectState('PostDetails', initialPostDetailsState)(PostDetails));
