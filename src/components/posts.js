@@ -51,31 +51,32 @@ class Posts extends Component{
 
 componentWillUnmount() {
   document.removeEventListener('scroll', this.trackScrolling);
+  window.cancelAnimationFrame(this.frame);
 }
 
 isBottom(el) {
-  return el.getBoundingClientRect().bottom < window.innerHeight;
+  return el.getBoundingClientRect().bottom <= window.innerHeight + 1200;
 }
 
 trackScrolling = () => {
-  let counter=0;
-  const wrappedElement = document.getElementById('infinite');
-  if (this.isBottom(wrappedElement)) {
-    console.log(this.isBottom(wrappedElement));
-    if(this.props.state.response.next){
-      this.next();
-      
-    }
-  }
-};
-  
+    if (this.ticking) return;
+    this.ticking = true;
+    this.frame = window.requestAnimationFrame(() => {
+      this.ticking = false;
+      const el = document.getElementById('infinite');
+      if (el && this.isBottom(el) && this.props.state.response.next) {
+        this.next();
+      }
+    });
+  };
+
   componentDidMount(){
     
     
     if(this.props.state.token){
 
     
-    document.addEventListener('scroll', this.trackScrolling);
+    document.addEventListener('scroll', this.trackScrolling, { passive: true });
     
       api.getPostsPost_0(this.props.state.token)
       .then(resp => resp.json())
@@ -106,6 +107,8 @@ trackScrolling = () => {
 
 
   next = (event) =>{
+    if (this.loading) return;
+    this.loading = true;
     if(document.getElementById('endloader')){
       document.getElementById('endloader').style.display='block';
     }
@@ -126,7 +129,12 @@ trackScrolling = () => {
       }
       
    })
-    .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
+    .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error))
+    .finally(() => {
+      this.loading = false;
+      const loader = document.getElementById('endloader');
+      if (loader) loader.style.display = 'none';
+    });
 
   }
 
