@@ -732,7 +732,7 @@ data.append('last_name', this.props.state.credentials.last_name);
 <div className="main">
   <div className="thisclassName123">
             <ul className="mainnav">
-              <li className="hassubs"><a href={process.env.PUBLIC_URL+"/"}>Abroad-Informatica</a></li>
+              <li className="hassubs"><a href={process.env.PUBLIC_URL+"/"} className="red-btn">Abroad-Informatica</a></li>
               <li className="hassubs"><a href={process.env.PUBLIC_URL+"/"}>Home</a></li>
 
               
@@ -740,7 +740,7 @@ data.append('last_name', this.props.state.credentials.last_name);
       {this.props.state.token ?  
       <div>
         
-      <li className="hassubs"><a  href="#" onClick={this.logout}><span className="glyphicon glyphicon-log-in"></span> LogOut</a></li></div>
+      <li className="hassubs"><a  href="#" className="red-btn" onClick={this.logout}><span className="glyphicon glyphicon-log-in"></span> LogOut</a></li></div>
       :
       <div>
       <li className="hassubs"><a href="#" onClick={this.openSignupForm}><span className="glyphicon glyphicon-user"></span> Sign Up</a></li>
@@ -851,7 +851,7 @@ data.append('last_name', this.props.state.credentials.last_name);
   <div className="container" align="center">
   <img src="https://techblogwriter.co.uk/wp-content/uploads/2016/01/text-video-audio-and-images..png" alt="Avatar" style={{width:"40vw"}}/>
    <br/>
-   <button align="center" onClick={document.getElementById("post_form")?()=>document.getElementById("post_form").style.display='block':console.log('post_form not loaded yet')} className="w3-button w3-xlarge w3-circle w3-orange w3-card-4">+</button> 
+   <button align="center" onClick={document.getElementById("post_form")?()=>document.getElementById("post_form").style.display='block':console.log('post_form not loaded yet')} className="w3-button w3-xlarge w3-circle w3-red w3-hover-red w3-card-4">+</button> 
    <br/>
    <font size="50em"><b>Add Post</b></font>
   </div>
