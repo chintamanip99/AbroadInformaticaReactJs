@@ -439,3 +439,14 @@ label {
 /* red top bar buttons */
 .mainnav li a.red-btn { background: #f44336; color: #fff; }
 .mainnav li a.red-btn:hover { background: #d32f2f; }
+
+/* small screens: stack the Sign Up / Login / LogOut buttons */
+@media screen and (max-width: 767px) {
+  .mainnav .auth-links {
+    float: right;
+    margin: 0;
+  }
+  .mainnav .auth-links li {
+    float: none;
+  }
+}
