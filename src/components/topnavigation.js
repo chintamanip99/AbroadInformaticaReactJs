@@ -736,7 +736,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <li className="hassubs"><a href={process.env.PUBLIC_URL+"/"}>Home</a></li>
 
               
-              <ul className="nav navbar-nav navbar-right">
+              <ul className="nav navbar-nav navbar-right auth-links">
       {this.props.state.token ?  
       <div>
         
