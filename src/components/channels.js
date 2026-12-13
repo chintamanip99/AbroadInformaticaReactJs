@@ -47,7 +47,7 @@ class Channels extends Component{
           <div id="cmp" class="container">
          
             
-          <div className="infinite"  id="infinite">
+          <div className="infinite channels" id="infinite">
           <table>
 
 <tr>{this.props.state.response.previous ?<td><button onClick={this.previous}>Previous Page</button></td>:<p></p>}{this.props.state.response.next ?<td><button onClick={this.next}>Next Page</button></td>:<p></p>}</tr>
