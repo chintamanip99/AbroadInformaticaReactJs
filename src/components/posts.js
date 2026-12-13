@@ -528,7 +528,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
                </tr>
                 </table>
                 <div align="center">
-                <table className="table table" style={{marginLeft:"8vw"}}>
+                <table className="table actions">
               <tr >
               
                   
