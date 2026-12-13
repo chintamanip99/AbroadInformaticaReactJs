@@ -12,6 +12,7 @@ import Channels from './components/channels';
 import PostDetails from './components/postdetails';
 import Detailed from './components/detailed.js';
 import * as serviceWorker from './serviceWorker';
+import './responsive.css';
 import {Route,BrowserRouter} from 'react-router-dom';
 import {CookiesProvider} from 'react-cookie';
 
