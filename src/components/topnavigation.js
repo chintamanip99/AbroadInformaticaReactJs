@@ -465,7 +465,7 @@ data.append('last_name', this.props.state.credentials.last_name);
 
             api.putPostsChannel_0(this.props.state.token)
             .then(resp => resp.json())
-            .then(res => {if(res.channel_doesnt_exist){alert(res.channel_doesnt_exist);}; if(!res.channel_doesnt_exist){this.props.setState({channel:res});console.log(this.props.state.channel);if(document.getElementById("mychannel")){document.getElementById("mychannel").style.display='block'}}})
+            .then(res => {if(res.channel_doesnt_exist){alert(res.channel_doesnt_exist);}; if(!res.channel_doesnt_exist){this.props.setState({channel:res});console.log(this.props.state.channel);if(document.getElementById("mychannel")){if(document.getElementById("myForm99"))document.getElementById("myForm99").style.display='none';document.getElementById("mychannel").style.display='block'}}})
             .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
           
             
@@ -820,7 +820,7 @@ data.append('last_name', this.props.state.credentials.last_name);
                 </li>
               <li className="hassubs"><a href="#">Channel<i className="arrow down"></i></a>
               <ul className="dropdown">
-              <li className="subs"><a onClick={()=>document.getElementById('myForm99')?document.getElementById('myForm99').style.display='block':console.log('myForm99 not loaded yet')}>Create a Channel</a></li>
+              <li className="subs"><a onClick={()=>{if(document.getElementById('mychannel'))document.getElementById('mychannel').style.display='none';if(document.getElementById('myForm99'))document.getElementById('myForm99').style.display='block';}}>Create a Channel</a></li>
               <li className="subs"><a onClick={()=>this.channel('see_my_channel')}>My Channel</a></li>
               <li className="subs"><a href={process.env.PUBLIC_URL+"/channels"}>All Channels<i className="arrow right"></i></a></li>
               <li className="subs"><a href="#">Subscribed Channels<i className="arrow right"></i></a></li>
