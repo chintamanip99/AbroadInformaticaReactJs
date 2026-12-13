@@ -337,7 +337,7 @@ is_liked = (id) =>{
                </tr>
                 </table>
                 <div align="center">
-                <table className="table table" style={{marginLeft:"8vw"}}>
+                <table className="table actions">
               <tr width="25">
               
                   
