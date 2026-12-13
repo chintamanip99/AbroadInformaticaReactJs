@@ -64,7 +64,7 @@ class FetchSubMenuView extends Component{
     return(
       <ul className="dropdown">
         {this.props.state.response.Category2.map(category2=>
-          <li classNameName="subs"><a>{category2.title}<i className="arrow right"></i></a>
+          <li classNameName="subs"><a tabIndex="0">{category2.title}<i className="arrow right"></i></a>
             {<FetchRecords type={2} cat_id={category2.id}/>}
          </li>
           )}
@@ -316,6 +316,7 @@ data.append('last_name', this.props.state.credentials.last_name);
     componentDidMount() {
     window.addEventListener('scroll', this.stickSubnav, { passive: true });
     window.addEventListener('resize', this.stickSubnav);
+    this.stickSubnav();
        
        api.getContentFullContent_0_0()
       .then(resp => resp.json())
@@ -526,8 +527,8 @@ data.append('last_name', this.props.state.credentials.last_name);
           }
           if(res.channel_exists){
             alert(res.channel_exists);
-            document.getElementById('myForm991').style.display='block';
             document.getElementById('myForm99').style.display='none';
+            this.channel('see_my_channel');
             alert(
               'Channel Title:\n '+res.channel_data.title+' \nChannel Description:\n '+res.channel_data.description
             );
@@ -550,6 +551,7 @@ data.append('last_name', this.props.state.credentials.last_name);
       make_readable=(l)=>{
            document.getElementById(l).style.backgroundColor='white';
            document.getElementById(l).style.pointerEvents='';
+           document.getElementById(l).focus();
       }
 
       resend_otp =()=>{
@@ -711,6 +713,7 @@ data.append('last_name', this.props.state.credentials.last_name);
     if (!holder || !nav || !topBar) return;
 
     const offset = topBar.offsetHeight;
+    document.documentElement.style.setProperty('--topbar', offset + 'px');
     const stuck = holder.getBoundingClientRect().top <= offset;
 
     holder.style.height = stuck ? nav.offsetHeight + 'px' : ''; // prevents a jump
@@ -775,24 +778,23 @@ data.append('last_name', this.props.state.credentials.last_name);
   </div>
   
  
-  <br/>
-  <br/>
+  <div className="topbar_space"></div>
   
 
-  <div align="center"><a href={process.env.PUBLIC_URL+"/"}><h1 className="glow"><img src={process.env.PUBLIC_URL+'/informatica.JPG'} height="80" width="80"/>&nbsp;&nbsp;&nbsp;&nbsp;Abroad-Informatica</h1></a></div>
+  <div align="center"><a href={process.env.PUBLIC_URL+"/"}><h1 className="brand_title"><img src={process.env.PUBLIC_URL+'/informatica.JPG'} height="80" width="80"/>Abroad-Informatica</h1></a></div>
 
   
     
 <div className="mydiv">
 <div className="subnav1">
             <ul className="mainnav" >
-                <li className="hassubs"><a href="#">Content<i className="arrow down"></i></a>
+                <li className="hassubs"><a tabIndex="0">Content<i className="arrow down"></i></a>
                     <ul className="dropdown" >
                         <li className="subs"><a href={process.env.PUBLIC_URL+"/"}>Full Content</a></li>
                         {this.props.state.Category1.map(category1 => {
                           
                           return (
-                            <li className="subs"><a  >{category1.title}<i className="arrow right"></i></a>
+                            <li className="subs"><a tabIndex="0">{category1.title}<i className="arrow right"></i></a>
                              {<FetchSubMenu type={1} cat_id={category1.id}/>}
                             
                              
@@ -810,7 +812,7 @@ data.append('last_name', this.props.state.credentials.last_name);
                         
                     </ul>
                 </li>
-                <li className="hassubs"><a href="#">Profile<i className="arrow down"></i></a>
+                <li className="hassubs"><a tabIndex="0">Profile<i className="arrow down"></i></a>
 
                 <ul className="dropdown">
 
@@ -818,7 +820,7 @@ data.append('last_name', this.props.state.credentials.last_name);
                 <li className="subs"><a href="#" onClick={()=>this.signup('show_profile')}>My Profile<i className="arrow down"></i></a></li>
                 </ul>
                 </li>
-              <li className="hassubs"><a href="#">Channel<i className="arrow down"></i></a>
+              <li className="hassubs"><a tabIndex="0">Channel<i className="arrow down"></i></a>
               <ul className="dropdown">
               <li className="subs"><a onClick={()=>{if(document.getElementById('mychannel'))document.getElementById('mychannel').style.display='none';if(document.getElementById('myForm99'))document.getElementById('myForm99').style.display='block';}}>Create a Channel</a></li>
               <li className="subs"><a onClick={()=>this.channel('see_my_channel')}>My Channel</a></li>
@@ -826,7 +828,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <li className="subs"><a href="#">Subscribed Channels<i className="arrow right"></i></a></li>
               </ul>
               </li>
-              <li className="hassubs"><a href="#">Posts<i className="arrow down"></i></a>
+              <li className="hassubs"><a tabIndex="0">Posts<i className="arrow down"></i></a>
               <ul className="dropdown">
               <li className="subs"><a href={process.env.PUBLIC_URL+"/posts"}>All Posts</a></li>
               <li className="subs"><a href="#" onClick={document.getElementById("post_form")?()=>document.getElementById("post_form").style.display='block':console.log('post_form not loaded yet')}>Create a Post</a></li>
@@ -849,7 +851,7 @@ data.append('last_name', this.props.state.credentials.last_name);
           <div className="card">
   
   <div className="container" align="center">
-  <img src="https://techblogwriter.co.uk/wp-content/uploads/2016/01/text-video-audio-and-images..png" alt="Avatar" style={{width:"40vw"}}/>
+  <img src="https://techblogwriter.co.uk/wp-content/uploads/2016/01/text-video-audio-and-images..png" alt="Avatar" className="add_post_img"/>
    <br/>
    <button align="center" onClick={document.getElementById("post_form")?()=>document.getElementById("post_form").style.display='block':console.log('post_form not loaded yet')} className="w3-button w3-xlarge w3-circle w3-red w3-hover-red w3-card-4">+</button> 
    <br/>
@@ -860,13 +862,10 @@ data.append('last_name', this.props.state.credentials.last_name);
          {/** POST FORM STARTS HERE*/}
          
 
-         <div className="modal-dialo" style={{display:'none'}} id="post_form">
+         <div className="sheet" style={{display:'none'}} id="post_form">
 
 <div className="container1">
-<div align="center"><h4>Post Form</h4></div>
-<div className="row">
-      <button className="button1" onClick={()=>document.getElementById('post_form')?document.getElementById('post_form').style.display='none':console.log('myForm99 not loaded yet')}>Close</button>
-    </div>
+<div className="sheet_header"><h4>Create a Post</h4><button type="button" onClick={()=>{document.getElementById('post_form').style.display='none'}}>Close</button></div>
     <div className="row">
       <div className="col-75">
         <input  required className="pass" type="text" id="post_title" name="title" placeholder="Title" value={this.props.state.post.title} onChange={this.postinputChanged}/>
@@ -944,25 +943,18 @@ data.append('last_name', this.props.state.credentials.last_name);
       (optional)<input className="pass" type="text" id="main_content_video_link" name="main_content_video_link" placeholder="Video Link" value={this.props.state.post.main_content_video_link} onChange={this.postinputChanged}/>
       </div>
     </div>
-    <div className="row">
-      <button id="create_post_button" onClick={()=>this.post('create_post',0)} className="buttonss">Create Post </button>
-    </div>
-    <div className="row">
+    <div className="sheet_actions">
       <div id="create_post_loader" style={{display:'none'}} className="loader"></div>
+      <button id="create_post_button" onClick={()=>this.post('create_post',0)} className="buttonss">Create Post </button>
     </div>
 </div>
 </div>
 
 {/** */}
 {this.props.state.channel?
-<div id="myprofile" style={{display:'none'}}>
+<div id="myprofile" className="sheet" style={{display:'none'}}>
 <div className="card">
-            <div className="row">
-  <h4>My Profile:</h4>
-    </div>
-            <div className="row">
-      <button className="button1" onClick={()=>document.getElementById('myprofile')?document.getElementById('myprofile').style.display='none':console.log('myprofile not loaded yet')}>Close</button>
-    </div>
+            <div className="sheet_header"><h4>My Profile</h4><button type="button" onClick={()=>{document.getElementById('myprofile').style.display='none'}}>Close</button></div>
               <div align="center" className="post">
                 <div align="center">
                 <table className="table table-bordered" align="center">
@@ -988,7 +980,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>First Name:</th>
                 </tr>
               <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_first_name" name="first_name" placeholder={this.props.state.credentials.first_name} value={this.props.state.credentials.first_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_first_name')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_first_name" name="first_name" placeholder={this.props.state.credentials.first_name} value={this.props.state.credentials.first_name}/><button type="button" className="edit_btn" onClick={()=>this.make_readable('profile_first_name')}>Edit</button></th>
                
                </tr>
                <br/>
@@ -996,7 +988,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>Last Name:</th>
                 </tr>
               <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_last_name" name="last_name" placeholder={this.props.state.credentials.last_name} value={this.props.state.credentials.last_name}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_last_name')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }} type="text" onChange={this.inputChanged} required rows="1" cols="10" className="pass" type="text" id="profile_last_name" name="last_name" placeholder={this.props.state.credentials.last_name} value={this.props.state.credentials.last_name}/><button type="button" className="edit_btn" onClick={()=>this.make_readable('profile_last_name')}>Edit</button></th>
                
                </tr>
                <br/>
@@ -1004,7 +996,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>Email:</th>
                 </tr>
                 <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_email" name="email" value={this.props.state.credentials.email}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_email')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_email" name="email" value={this.props.state.credentials.email}/><button type="button" className="edit_btn" onClick={()=>this.make_readable('profile_email')}>Edit</button></th>
                 </tr>
                  <br/>
                  
@@ -1013,7 +1005,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>Phone Number:</th>
                 </tr>
                 <tr>
-              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_phone_number" name="phone_number" value={this.props.state.credentials.phone_number}/><span className="fa fa-edit" onClick={()=>this.make_readable('profile_phone_number')}>Edit</span></th>
+              <th width="20%"><input style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}  required onChange={this.inputChanged} max-rows="8" cols="30" className="pass" type="text" id="profile_phone_number" name="phone_number" value={this.props.state.credentials.phone_number}/><button type="button" className="edit_btn" onClick={()=>this.make_readable('profile_phone_number')}>Edit</button></th>
                 </tr>
                  <br/>
                  {this.props.state.credentials.email?
@@ -1076,12 +1068,9 @@ data.append('last_name', this.props.state.credentials.last_name);
         {/** */}
 {/** POST FORM ENDS HERE*/}
 {this.props.state.channel?
-<div id="mychannel" style={{display:'none'}}>
+<div id="mychannel" className="sheet" style={{display:'none'}}>
 <div className="card">
-            <div className="channel_header">
-  <h4>My Channel:</h4>
-      <button className="button1 channel_close" onClick={()=>document.getElementById('mychannel')?document.getElementById('mychannel').style.display='none':console.log('mychannel not loaded yet')}>Close</button>
-    </div>
+            <div className="sheet_header"><h4>My Channel</h4><button type="button" onClick={()=>{document.getElementById('mychannel').style.display='none'}}>Close</button></div>
               <div align="center" className="post">
                 <div align="center">
                 <table className="table table-bordered" align="center">
@@ -1105,7 +1094,7 @@ data.append('last_name', this.props.state.credentials.last_name);
               <th>Title:</th>
                 </tr>
               <tr>
-              <th width="20%"><input style={{backgroundColor:'var(--theme-light)'}} type="text" onChange={this.channelinputChanged} required rows="1" cols="10" className="pass" type="text" id="channel_title" name="title" placeholder={this.props.state.channel.title} value={this.props.state.channel.title}  style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_title')}>Edit</span></th>
+              <th width="20%"><input style={{backgroundColor:'var(--theme-light)'}} type="text" onChange={this.channelinputChanged} required rows="1" cols="10" className="pass" type="text" id="channel_title" name="title" placeholder={this.props.state.channel.title} value={this.props.state.channel.title}  style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}/><button type="button" className="edit_btn" onClick={()=>this.make_readable('channel_title')}>Edit</button></th>
                
                </tr>
                <br/>
@@ -1115,7 +1104,7 @@ data.append('last_name', this.props.state.credentials.last_name);
                
                 <tr>
                   
-              <th width="20%"><textarea style={{backgroundColor:'var(--theme-light)'}} required onChange={this.channelinputChanged} max-rows="8" cols="30" className="pass" type="text" id="channel_description" name="description" value={this.props.state.channel.description} style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}/><span className="fa fa-edit" onClick={()=>this.make_readable('channel_description')}>Edit</span></th>
+              <th width="20%"><textarea style={{backgroundColor:'var(--theme-light)'}} required onChange={this.channelinputChanged} max-rows="8" cols="30" className="pass" type="text" id="channel_description" name="description" value={this.props.state.channel.description} style={{pointerEvents: 'none',backgroundColor:'var(--theme-light)' }}/><button type="button" className="edit_btn" onClick={()=>this.make_readable('channel_description')}>Edit</button></th>
                 </tr>
                
                  <br/>
@@ -1136,7 +1125,7 @@ data.append('last_name', this.props.state.credentials.last_name);
   
                 </table>
 
-    <div className="channel_actions">
+    <div className="sheet_actions">
       <div id="channel_profile_loader" style={{display:'none'}} className="loader"></div>
       <button className="update_channel_button" onClick={()=>this.channel('update_channel')}>Update Channel</button>
       <button className="delete_channel_button" onClick={()=>this.channel('delete_channel')}>Delete Channel</button>
@@ -1171,11 +1160,9 @@ data.append('last_name', this.props.state.credentials.last_name);
 
 
 {/** ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp*/}
-<div className="modal-dialo" style={{display:'none'}} id="myForm99">
+<div className="sheet" style={{display:'none'}} id="myForm99">
 <div className="container1">
-<div className="row">
-      <button className="button1 channel_close" onClick={()=>document.getElementById('myForm99')?document.getElementById('myForm99').style.display='none':console.log('myForm99 not loaded yet')}>Close</button>
-    </div>
+<div className="sheet_header"><h4>Create a Channel</h4><button type="button" onClick={()=>{document.getElementById('myForm99').style.display='none'}}>Close</button></div>
   
   
   <div className="row">
@@ -1198,12 +1185,9 @@ data.append('last_name', this.props.state.credentials.last_name);
     
   
    
-    <div className="row">
-      <button id="create_channel_button" onClick={()=>this.channel('create_channel')} className="buttonss">Create Channel </button>
-    </div>
-
-    <div className="row">
+    <div className="sheet_actions">
       <div id="loader31" style={{display:'none'}} className="loader"></div>
+      <button id="create_channel_button" onClick={()=>this.channel('create_channel')} className="buttonss">Create Channel </button>
     </div>
     
  
@@ -1214,11 +1198,9 @@ data.append('last_name', this.props.state.credentials.last_name);
 
 
 {/**/ }
-<div className="modal-dialog" id="myForm1234">
+<div className="sheet sheet_hidden" id="myForm1234">
 <div className="container1">
-<div className="row">
-      <button className="button1" onClick={this.closeotp}>Close</button>
-    </div>
+<div className="sheet_header"><h4>Verify your email</h4><button type="button" onClick={this.closeotp}>Close</button></div>
   
   
   <div className="row">
@@ -1250,11 +1232,9 @@ data.append('last_name', this.props.state.credentials.last_name);
 
 
 
-<div className="modal-dialog" id="myForm">
+<div className="sheet sheet_hidden" id="myForm">
 <div className="container1">
-<div className="row">
-      <button className="button1" onClick={this.closeLoginForm}>Close</button>
-    </div>
+<div className="sheet_header"><h4>Login</h4><button type="button" onClick={this.closeLoginForm}>Close</button></div>
   
   
   <div className="row">
@@ -1285,11 +1265,9 @@ data.append('last_name', this.props.state.credentials.last_name);
 </div>
 </div>
 
-<div className="modal-dialog" id="myForm1">
+<div className="sheet sheet_hidden" id="myForm1">
 <div className="container1">
-<div className="row">
-      <button className="button1" onClick={this.closeSignupForm}>Close</button>
-    </div>
+<div className="sheet_header"><h4>Sign Up</h4><button type="button" onClick={this.closeSignupForm}>Close</button></div>
  
   
   <div className="row">
