@@ -1078,11 +1078,9 @@ data.append('last_name', this.props.state.credentials.last_name);
 {this.props.state.channel?
 <div id="mychannel" style={{display:'none'}}>
 <div className="card">
-            <div className="row">
+            <div className="channel_header">
   <h4>My Channel:</h4>
-    </div>
-            <div className="row">
-      <button className="button1" onClick={()=>document.getElementById('mychannel')?document.getElementById('mychannel').style.display='none':console.log('mychannel not loaded yet')}>Close</button>
+      <button className="button1 channel_close" onClick={()=>document.getElementById('mychannel')?document.getElementById('mychannel').style.display='none':console.log('mychannel not loaded yet')}>Close</button>
     </div>
               <div align="center" className="post">
                 <div align="center">
@@ -1136,22 +1134,13 @@ data.append('last_name', this.props.state.credentials.last_name);
                 </tr>
              
   
-                <tr>
-                <div className="row" align="center">
+                </table>
+
+    <div className="channel_actions">
+      <div id="channel_profile_loader" style={{display:'none'}} className="loader"></div>
       <button className="update_channel_button" onClick={()=>this.channel('update_channel')}>Update Channel</button>
-    </div>
-    </tr>
-                <tr>
-                <div className="row" align="center">
       <button className="delete_channel_button" onClick={()=>this.channel('delete_channel')}>Delete Channel</button>
     </div>
-    </tr>
-    <tr>
-    <div className="row">
-      <div id="channel_profile_loader" style={{display:'none'}} className="loader"></div>
-    </div>
-      </tr>
-                </table>
             
            
               </div>
@@ -1185,7 +1174,7 @@ data.append('last_name', this.props.state.credentials.last_name);
 <div className="modal-dialo" style={{display:'none'}} id="myForm99">
 <div className="container1">
 <div className="row">
-      <button className="button1" onClick={()=>document.getElementById('myForm99')?document.getElementById('myForm99').style.display='none':console.log('myForm99 not loaded yet')}>Close</button>
+      <button className="button1 channel_close" onClick={()=>document.getElementById('myForm99')?document.getElementById('myForm99').style.display='none':console.log('myForm99 not loaded yet')}>Close</button>
     </div>
   
   
