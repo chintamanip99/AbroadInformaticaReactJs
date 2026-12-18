@@ -107,6 +107,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid #ffbf47; outline-offs
 }
 /* Tablet and desktop: one-row top bar */
 @media (min-width: 768px) {
-  .ll .navbar-form { order: 2; flex: 1 1 0; min-width: 0; max-width: 520px; margin-left: auto; padding: 6px 12px; }
+  .ll .navbar-form { order: 2; flex: 1 1 0; min-width: 0; max-width: 520px; margin-left: 0; padding: 6px 12px; }
   .ll .auth-links { order: 3; }
 }
+
+/* Posts page: cards are exactly as wide as the Add Post card (both sit in a Bootstrap .container) */
+#cmp.posts-page { padding: 0; }
+.posts-page .infinite { max-width: none; }
+
+/* Create a Post form: red Close button */
+#post_form .sheet_header button { background: #f44336; color: #fff; }
+#post_form .sheet_header button:hover { background: #d32f2f; }
