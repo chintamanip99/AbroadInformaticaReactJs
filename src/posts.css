@@ -195,3 +195,6 @@ body {
 
 }
 /**/
+
+/* wrapper used by the 5-post sliding window; flow-root keeps child margins inside the measured height */
+.post-slot{display:flow-root;}
