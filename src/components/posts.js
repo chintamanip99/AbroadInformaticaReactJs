@@ -669,8 +669,8 @@ measure = () => {
   });
 }
 
-// Works out which post is at the top of the screen, then shows
-// 1 post above it + it + 3 below it (5 in total).
+// Works out which post is at the top of the screen, then shows that post
+// and the 4 below it (5 in total). Posts that were scrolled past are removed.
 updateWindow = () => {
   const { results, next } = this.props.state.response;
   const total = results.length;
@@ -687,7 +687,7 @@ updateWindow = () => {
     y += h;
   }
 
-  const start = Math.max(0, Math.min(anchor - 1, total - WINDOW_SIZE));
+  const start = anchor;
   if (start !== (this.props.state.start || 0)) {
     this.props.setState({ start });
   }
@@ -1020,7 +1020,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
   }
     render(){
         const results = this.props.state.response.results;
-        const start = Math.max(0, Math.min(this.props.state.start || 0, results.length - WINDOW_SIZE));
+        const start = Math.max(0, Math.min(this.props.state.start || 0, results.length - 1));
         const visible = results.slice(start, start + WINDOW_SIZE);
         const topHeight = this.sumHeights(results, 0, start);
         const bottomHeight = this.sumHeights(results, start + WINDOW_SIZE, results.length);
@@ -1056,7 +1056,8 @@ document.getElementById('myFormm'+post_id).style.display='block';
 </div>
            
 
-          <div id="cmp" className="container">
+          <div className="container">
+          <div id="cmp" className="posts-page">
 
 
             
@@ -1243,6 +1244,7 @@ document.getElementById('myFormm'+post_id).style.display='block';
         
        
        </div> 
+       </div>
        </Fragment>
        )
     }
