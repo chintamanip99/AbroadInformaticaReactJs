@@ -9,8 +9,13 @@ import '../navigation.css';
 import TopNavigation from './topnavigation';
 import ReactDOM from 'react-dom';
 import {withCookies} from 'react-cookie';
+// Only this many posts are ever mounted in the DOM at once.
+const WINDOW_SIZE = 5;
+const DEFAULT_POST_HEIGHT = 500;
+
 const initialMainContentState = props => ({
     response:{'results':[]},
+    start:0,
     token:props.cookies.get('cred1')?props.cookies.get('cred1'):'d814c5fbcc4ad9441d392088fd81c12e225a82d9',
     credentials:{
       name:'',comment:''
@@ -20,28 +25,98 @@ const initialMainContentState = props => ({
 class MainContent extends Component{
   
 
-  isBottom(el) {
-    return el.getBoundingClientRect().bottom <= window.innerHeight + 1200;
-  }
-  
-  trackScrolling = () => {
-    if (this.ticking) return;
-    this.ticking = true;
-    this.frame = window.requestAnimationFrame(() => {
-      this.ticking = false;
-      const el = document.getElementById('infinite');
-      if (el && this.isBottom(el) && this.props.state.response.next) {
-        this.next();
-      }
-    });
-  };
-
   componentWillUnmount() {
     document.removeEventListener('scroll', this.trackScrolling);
     window.cancelAnimationFrame(this.frame);
   }
 
+  // ---- sliding window of WINDOW_SIZE posts -------------------------------
+  heights = {};   // measured height of every post that has been rendered once
+
+  heightOf = (post) => {
+    const h = this.heights[post.id];
+    if (h) return h;
+    const known = Object.values(this.heights);
+    return known.length ? known.reduce((x, y) => x + y, 0) / known.length : DEFAULT_POST_HEIGHT;
+  }
+
+  sumHeights = (results, from, to) => {
+    let total = 0;
+    for (let i = from; i < to; i++) total += this.heightOf(results[i]);
+    return total;
+  }
+
+  measure = () => {
+    document.querySelectorAll('#infinite .post-slot').forEach(el => {
+      this.heights[el.dataset.id] = el.getBoundingClientRect().height;
+    });
+  }
+
+  // Works out which post is at the top of the screen, then shows that post
+  // and the 4 below it (5 in total). Posts that were scrolled past are removed.
+  updateWindow = () => {
+    const { results, next } = this.props.state.response;
+    const total = results.length;
+    const spacer = document.getElementById('posts-top-spacer');
+    if (!total || !spacer) return;
+
+    this.measure();
+
+    let y = spacer.getBoundingClientRect().top;
+    let anchor = total - 1;
+    for (let i = 0; i < total; i++) {
+      const h = this.heightOf(results[i]);
+      if (y + h > 0) { anchor = i; break; }
+      y += h;
+    }
+
+    const start = anchor;
+    if (start !== (this.props.state.start || 0)) {
+      this.props.setState({ start });
+    }
+
+    // Close to the end of what is loaded -> fetch the next page of 5.
+    if (next && start + WINDOW_SIZE >= total) {
+      this.next();
+    }
+  }
+
+  trackScrolling = () => {
+    if (this.ticking) return;
+    this.ticking = true;
+    this.frame = window.requestAnimationFrame(() => {
+      this.ticking = false;
+      this.updateWindow();
+    });
+  };
+
+  // Remember where the first visible post is, so that swapping posts in/out
+  // never makes the page jump.
+  getSnapshotBeforeUpdate() {
+    const slots = document.querySelectorAll('#infinite .post-slot');
+    for (const el of slots) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 0) return { id: el.dataset.id, top: r.top };
+    }
+    return null;
+  }
+
+  componentDidUpdate(prevProps, prevState, snapshot) {
+    this.measure();
+    if (snapshot) {
+      const el = document.querySelector('#infinite .post-slot[data-id="' + snapshot.id + '"]');
+      if (el) {
+        const delta = el.getBoundingClientRect().top - snapshot.top;
+        if (Math.abs(delta) > 0.5) window.scrollBy(0, delta);
+      }
+    }
+    if (prevProps.state.response.results.length !== this.props.state.response.results.length) {
+      this.updateWindow();
+    }
+  }
+
   componentDidMount(){
+    this.props.setState({ start: 0 });
     document.addEventListener('scroll', this.trackScrolling, { passive: true });
     if(!this.props.match.params.type){
 
@@ -276,19 +351,26 @@ getUnique(arr, index) {
     window.scrollTo(0, 0);
   }
     render(){
+        const results = this.props.state.response.results;
+        const start = Math.max(0, Math.min(this.props.state.start || 0, results.length - 1));
+        const visible = results.slice(start, start + WINDOW_SIZE);
+        const topHeight = this.sumHeights(results, 0, start);
+        const bottomHeight = this.sumHeights(results, start + WINDOW_SIZE, results.length);
         return(
           <Fragment>
            
-          <div id="cmp" class="container">
+          <div className="container">
+          <div id="cmp" className="posts-page">
          
             
           <div className="infinite" onScroll={this.handleScroll} id="infinite">
           <h4 align="center">Full Content</h4>
+          <div id="posts-top-spacer" style={{height:topHeight}}></div>
         
               
-        {this.props.state.response.results.map(post => {
+        {visible.map(post => {
               return (
-            
+            <div className="post-slot" key={post.id} data-id={post.id}>
             <div class="card">
               <div align="center" class="post">
                 
@@ -414,12 +496,11 @@ getUnique(arr, index) {
             </div>
 
             
-            )})}
-            
-            <table>
+            </div>
 
-            <tr>{this.props.state.response.previous ?<td><button onClick={this.previous}>Previous Page</button></td>:<p></p>}{this.props.state.response.next ?<td><button onClick={this.next}>Next Page</button></td>:<p></p>}</tr>
-              </table>
+            
+            )})}
+            <div id="posts-bottom-spacer" style={{height:bottomHeight}}></div>
               <br/><br/><br/><br/>
               <br/><br/><br/><br/>
               <br/><br/><br/><br/>
@@ -432,6 +513,7 @@ getUnique(arr, index) {
         
        
        </div> 
+       </div>
        </Fragment>
        )
     }
