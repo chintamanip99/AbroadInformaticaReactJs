@@ -9,13 +9,12 @@ import '../navigation.css';
 import TopNavigation from './topnavigation';
 import ReactDOM from 'react-dom';
 import {withCookies} from 'react-cookie';
-// Only this many posts are ever mounted in the DOM at once.
-const WINDOW_SIZE = 5;
-const DEFAULT_POST_HEIGHT = 500;
+// The API returns 5 posts per page. Only the current page is ever rendered:
+//   scroll to the bottom -> next page replaces it
+//   scroll to the top    -> previous page replaces it
 
 const initialMainContentState = props => ({
     response:{'results':[]},
-    start:0,
     token:props.cookies.get('cred1')?props.cookies.get('cred1'):'d814c5fbcc4ad9441d392088fd81c12e225a82d9',
     credentials:{
       name:'',comment:''
@@ -26,98 +25,77 @@ class MainContent extends Component{
   
 
   componentWillUnmount() {
-    document.removeEventListener('scroll', this.trackScrolling);
-    window.cancelAnimationFrame(this.frame);
+    if (this.observer) this.observer.disconnect();
   }
 
-  // ---- sliding window of WINDOW_SIZE posts -------------------------------
-  heights = {};   // measured height of every post that has been rendered once
+  loading = false;
+  pendingScroll = null;   // 'top' | 'bottom' : where to put the reader after a page swap
 
-  heightOf = (post) => {
-    const h = this.heights[post.id];
-    if (h) return h;
-    const known = Object.values(this.heights);
-    return known.length ? known.reduce((x, y) => x + y, 0) / known.length : DEFAULT_POST_HEIGHT;
-  }
+  // Loads the page behind `url` and shows it in place of the current one.
+  //   direction 'next'     -> reader lands at the top of the new page
+  //   direction 'previous' -> reader lands at the bottom of the new page
+  loadPage = (direction) => {
+    const url = this.props.state.response[direction];
+    if (!url || this.loading) return;
+    this.loading = true;
+    const loader = document.getElementById('endloader');
+    if (loader) loader.style.display = 'block';
 
-  sumHeights = (results, from, to) => {
-    let total = 0;
-    for (let i = from; i < to; i++) total += this.heightOf(results[i]);
-    return total;
-  }
-
-  measure = () => {
-    document.querySelectorAll('#infinite .post-slot').forEach(el => {
-      this.heights[el.dataset.id] = el.getBoundingClientRect().height;
+    let swapped = false;
+    api.getPublicPage(url)
+    .then(resp => resp.json())
+    .then(res => {
+      if (!res.results || !res.results.length) return;
+      swapped = true;
+      this.pendingScroll = direction === 'next' ? 'top' : 'bottom';
+      this.props.setState({ response: res });
+    })
+    .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error))
+    .finally(() => {
+      // When a page was swapped in, componentDidUpdate releases the lock after scrolling.
+      if (!swapped) this.loading = false;
+      const l = document.getElementById('endloader');
+      if (l) l.style.display = 'none';
     });
   }
 
-  // Works out which post is at the top of the screen, then shows that post
-  // and the 4 below it (5 in total). Posts that were scrolled past are removed.
-  updateWindow = () => {
-    const { results, next } = this.props.state.response;
-    const total = results.length;
-    const spacer = document.getElementById('posts-top-spacer');
-    if (!total || !spacer) return;
+  next = () => this.loadPage('next');
+  previous = () => this.loadPage('previous');
 
-    this.measure();
-
-    let y = spacer.getBoundingClientRect().top;
-    let anchor = total - 1;
-    for (let i = 0; i < total; i++) {
-      const h = this.heightOf(results[i]);
-      if (y + h > 0) { anchor = i; break; }
-      y += h;
-    }
-
-    const start = anchor;
-    if (start !== (this.props.state.start || 0)) {
-      this.props.setState({ start });
-    }
-
-    // Close to the end of what is loaded -> fetch the next page of 5.
-    if (next && start + WINDOW_SIZE >= total) {
-      this.next();
-    }
-  }
-
-  trackScrolling = () => {
-    if (this.ticking) return;
-    this.ticking = true;
-    this.frame = window.requestAnimationFrame(() => {
-      this.ticking = false;
-      this.updateWindow();
+  // Two invisible 1px markers, one above and one below the posts.
+  // When one scrolls into view the matching page is requested.
+  onSentinel = (entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting || this.loading) return;
+      if (entry.target.id === 'posts-bottom-sentinel') this.next();
+      if (entry.target.id === 'posts-top-sentinel') this.previous();
     });
-  };
-
-  // Remember where the first visible post is, so that swapping posts in/out
-  // never makes the page jump.
-  getSnapshotBeforeUpdate() {
-    const slots = document.querySelectorAll('#infinite .post-slot');
-    for (const el of slots) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom > 0) return { id: el.dataset.id, top: r.top };
-    }
-    return null;
   }
 
-  componentDidUpdate(prevProps, prevState, snapshot) {
-    this.measure();
-    if (snapshot) {
-      const el = document.querySelector('#infinite .post-slot[data-id="' + snapshot.id + '"]');
-      if (el) {
-        const delta = el.getBoundingClientRect().top - snapshot.top;
-        if (Math.abs(delta) > 0.5) window.scrollBy(0, delta);
-      }
+  // After the new page is on screen, park the reader so that the sentinel they
+  // just crossed is *just* out of view. That avoids an instant reload and lets
+  // them keep scrolling in the same direction (or back) to load the next/previous page.
+  componentDidUpdate() {
+    if (!this.pendingScroll) return;
+    const where = this.pendingScroll;
+    this.pendingScroll = null;
+
+    const top = document.getElementById('posts-top-sentinel');
+    const bottom = document.getElementById('posts-bottom-sentinel');
+    if (where === 'top' && top) {
+      window.scrollTo(0, top.getBoundingClientRect().top + window.pageYOffset + 2);
     }
-    if (prevProps.state.response.results.length !== this.props.state.response.results.length) {
-      this.updateWindow();
+    if (where === 'bottom' && bottom) {
+      window.scrollTo(0, bottom.getBoundingClientRect().bottom + window.pageYOffset - window.innerHeight - 2);
     }
+    // let the scroll settle before observing again
+    window.requestAnimationFrame(() => { this.loading = false; });
   }
 
   componentDidMount(){
-    this.props.setState({ start: 0 });
-    document.addEventListener('scroll', this.trackScrolling, { passive: true });
+    this.observer = new IntersectionObserver(this.onSentinel);
+    this.observer.observe(document.getElementById('posts-top-sentinel'));
+    this.observer.observe(document.getElementById('posts-bottom-sentinel'));
     if(!this.props.match.params.type){
 
     api.getContentContent()
@@ -319,43 +297,9 @@ getUnique(arr, index) {
   
   }
 
-  next = (event) =>{
-    if (this.loading) return;
-    this.loading = true;
-    
-    api.getPublicPage(this.props.state.response.next)
-    .then(resp => resp.json())
-    .then(res => {
-      if(res.next!=this.props.state.response.next){
-      this.props.setState(
-        prevState=>({
-          response:{results:this.getUnique([...prevState.response.results,...res.results],'id'),next:res.next}
-        })
-      );}else{
-        console.log('Same Next Page');
-      }
-    })
-    .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error))
-    .finally(() => {
-      this.loading = false;
-      const loader = document.getElementById('endloader');
-      if (loader) loader.style.display = 'none';
-    });
-  }
- 
-  previous = (event) =>{
-    api.getPublicPage(this.props.state.response.previous)
-    .then(resp => resp.json())
-    .then(res => this.props.setState({response:res}))
-    .catch(error => console.log("errorrrrrrrrrrrrrrrrrrrrr:::"+error));
-    window.scrollTo(0, 0);
-  }
     render(){
         const results = this.props.state.response.results;
-        const start = Math.max(0, Math.min(this.props.state.start || 0, results.length - 1));
-        const visible = results.slice(start, start + WINDOW_SIZE);
-        const topHeight = this.sumHeights(results, 0, start);
-        const bottomHeight = this.sumHeights(results, start + WINDOW_SIZE, results.length);
+        const visible = results;   // one page (5 posts) at a time
         return(
           <Fragment>
            
@@ -363,9 +307,10 @@ getUnique(arr, index) {
           <div id="cmp" className="posts-page">
          
             
-          <div className="infinite" onScroll={this.handleScroll} id="infinite">
+          <div className="infinite" id="infinite">
           <h4 align="center">Full Content</h4>
-          <div id="posts-top-spacer" style={{height:topHeight}}></div>
+          <div id="posts-top-sentinel" style={{height:1}}></div>
+          <div style={{minHeight:'120vh'}}>
         
               
         {visible.map(post => {
@@ -500,7 +445,9 @@ getUnique(arr, index) {
 
             
             )})}
-            <div id="posts-bottom-spacer" style={{height:bottomHeight}}></div>
+            </div>
+            <div id="posts-bottom-sentinel" style={{height:1}}></div>
+            <div id="endloader" align="center" className="loader" style={{display:'none',height:'10vw',width:'10vw'}}></div>
               <br/><br/><br/><br/>
               <br/><br/><br/><br/>
               <br/><br/><br/><br/>
