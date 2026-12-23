@@ -215,7 +215,7 @@ is_liked = (id) =>{
                   {post.channel.title?
                 <tr>
                   
-              <td width="20%">{post.channel.image?<img src={BASE_URL+post.channel.image+'&Token='+this.props.state.token} height="80" width="80"/>:<p>No Channel Image Available</p>}</td><td><font size="3">Channel: {post.channel.title}</font><tr><td>User: {post.channel.user.username}</td></tr><tr><td>Name:&nbsp;{post.channel.user.first_name}&nbsp;{post.channel.user.last_name}</td></tr></td>
+              <td width="20%">{post.channel.image?<img src={BASE_URL+post.channel.image+'&Token='+this.props.state.token} height="80" width="80"/>:<p>No Channel Image Available</p>}</td><td><font size="3">Channel: {post.channel.title}</font></td>
                </tr>:<p></p>
                   }
                 
